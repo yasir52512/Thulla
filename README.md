@@ -18,6 +18,18 @@ sab yaad rakhta hai, aur dusron ko phansane wali chaalain chalta hai.
 - Premium full-screen casino table layout — koi side panel/log nahi, sirf game.
 - Thulla Club style layout: neon signs, laal trapezoid table, bare avatar aur cards. Bots bolte nahi — sirf halki card ki awaz hai.
 
+## Doston ke saath khelo (Private Room)
+
+- **Private Room banao**: naam + total players (3/4/5) select karo, **6-digit code**
+  mile ga. Code doston ko share karo.
+- **Code se Join karo**: dost site khol kar naam + code likhe, tumhari lobby me aa jaye ga.
+- Host jab chahe **Game Start** dabaye — jo seats khali hain, wahan trained AI
+  bots baith jayein ge (masalan 4 wali game me host + 1 dost = baaki 2 bots).
+- Ye peer-to-peer hai (PeerJS/WebRTC): room banane wale ka browser host/server
+  banta hai, koi alag server nahi chahiye. Har dost ko sirf usi ke cards dikhte hain.
+- Dost disconnect ho jaye to us ki seat bot sambhal leta hai; host chala jaye
+  to game khatam ho jati hai.
+
 ## Bots: Ustad, Chacha, Bhaijan, Don
 
 | Bot | Style |

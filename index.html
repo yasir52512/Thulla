@@ -354,7 +354,7 @@
     .namePill{font-size:12px;padding:2px 11px}
     .miniFan{width:36px;height:46px}
     .miniFan .cardBack{width:24px;height:34px}
-    #turnPill{font-size:12.5px;padding:7px 13px;right:8px;bottom:19.5dvh}
+    #turnPill{font-size:12.5px;padding:7px 13px;right:8px;bottom:19.5dvh;white-space:nowrap;max-width:74vw}
   }
   @media (max-height:480px){
     #tableWrap{top:14%;height:64dvh}
@@ -363,6 +363,93 @@
     #lamp{display:none}
     .avatarBox{width:clamp(48px,11vh,72px)}
   }
+
+  /* ---------- premium polish ---------- */
+  #tableGold{background:linear-gradient(115deg,#8a6224 0%,#e8c96a 28%,#fff3cf 42%,#c9a24a 55%,#7a5416 100%);background-size:220% 100%;animation:goldShine 9s ease-in-out infinite}
+  @keyframes goldShine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+  #felt{box-shadow:inset 0 0 110px rgba(0,0,0,.62),inset 0 26px 44px rgba(255,205,140,.14)}
+  #felt::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(38% 20% at 14% 0%,rgba(127,216,255,.16),transparent 70%),
+      radial-gradient(38% 20% at 86% 0%,rgba(255,127,212,.15),transparent 70%),
+      radial-gradient(70% 46% at 50% 40%,transparent 55%,rgba(0,0,0,.34) 100%);}
+  #feltEmblem{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;
+    width:min(30vmin,240px);height:min(30vmin,240px);border-radius:50%;
+    border:2px solid rgba(232,185,60,.20);box-shadow:inset 0 0 0 7px rgba(0,0,0,.10),inset 0 0 44px rgba(0,0,0,.28);
+    display:grid;place-items:center;color:rgba(255,224,138,.15);
+    font-family:Georgia,serif;font-size:min(17vmin,132px);line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  .avatarBox{border-color:#fff6e0;box-shadow:0 0 0 2px rgba(201,162,74,.75),0 14px 28px rgba(0,0,0,.62)}
+  .pcard{box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+  .namePill{border:1px solid rgba(232,185,60,.35)}
+
+  /* ---------- home / lobby ---------- */
+  .homePanel{max-width:560px;width:100%;max-height:92dvh;overflow:auto;text-align:center;
+    padding:26px 24px 24px;border-radius:26px;position:relative;
+    background:linear-gradient(170deg,rgba(58,20,16,.97),rgba(22,8,6,.98) 72%);
+    border:1.5px solid rgba(232,185,60,.65);
+    box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,243,207,.25)}
+  .homeTitle{font-family:Georgia,serif;font-weight:900;letter-spacing:5px;line-height:1.05;
+    font-size:clamp(34px,8vw,54px);margin:2px 0 2px}
+  .homeTitle .t1{color:#dff4ff;text-shadow:0 0 8px var(--neon-blue),0 0 24px #38b6ff,0 0 52px rgba(29,143,224,.8)}
+  .homeTitle .t2{color:#ffe3f4;text-shadow:0 0 8px var(--neon-pink),0 0 24px #ff3fb4,0 0 52px rgba(224,29,150,.8)}
+  .homeSub{color:var(--muted);font-size:14px;margin:12px 0 18px;line-height:1.5}
+  .modeTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+  .modeTab{border:1px solid rgba(232,185,60,.4);background:rgba(20,10,6,.6);color:var(--muted);
+    border-radius:16px;padding:13px 6px;font-weight:800;font-size:13.5px;line-height:1.3;transition:all .18s}
+  .modeTab .ico{display:block;font-size:22px;margin-bottom:5px}
+  .modeTab[aria-pressed="true"]{background:linear-gradient(180deg,#fff0bd,#e8b93c 65%,#b98c1e);color:#2a1c00;
+    border-color:#ffe08a;box-shadow:0 8px 22px rgba(232,185,60,.35)}
+  .homePane{display:none}
+  .homePane.show{display:block;animation:paneIn .3s ease both}
+  @keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .fldLabel{display:block;text-align:left;font-weight:800;font-size:13px;color:var(--gold2);margin:12px 2px 6px;letter-spacing:.4px}
+  .fld{width:100%;height:50px;border-radius:14px;border:1.5px solid rgba(232,185,60,.5);
+    background:rgba(10,5,3,.75);color:#fff6e0;font:inherit;font-size:17px;font-weight:700;
+    padding:0 16px;outline:none}
+  .fld:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,185,60,.25)}
+  .fld.codeFld{text-align:center;font-size:30px;letter-spacing:10px;font-family:Georgia,serif}
+  .segRow{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}
+  .segRow button{width:58px;height:46px;border-radius:14px;border:1px solid rgba(232,185,60,.45);
+    background:rgba(20,10,6,.65);color:var(--muted);font-weight:900;font-size:18px}
+  .segRow button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c00;border-color:#ffe08a}
+  .bigGold{width:100%;margin-top:18px;border:1px solid #ffe08a;border-radius:999px;padding:15px 20px;
+    font-weight:900;font-size:17px;color:#2a1c00;
+    background:linear-gradient(180deg,#fff0bd,#e8b93c 60%,#b98c1e);
+    box-shadow:0 4px 0 #6e5210,0 14px 30px rgba(0,0,0,.55)}
+  .bigGold:active{transform:translateY(3px);box-shadow:0 1px 0 #6e5210}
+  .bigGold:disabled{opacity:.55;pointer-events:none}
+  .ghostBtn{width:100%;margin-top:10px;border:1px solid rgba(232,185,60,.45);border-radius:999px;
+    padding:12px 20px;font-weight:800;font-size:15px;color:var(--gold2);background:rgba(20,10,6,.55)}
+  .paneHint{color:var(--muted);font-size:13.5px;line-height:1.55;margin:10px 4px 0}
+  .errTxt{display:none;color:#ff9db0;font-weight:700;font-size:14px;margin-top:12px;line-height:1.5}
+  .errTxt.show{display:block}
+  .roomCode{font-family:Georgia,serif;font-weight:900;font-size:clamp(52px,14vw,78px);letter-spacing:12px;
+    line-height:1.1;margin:6px 0 2px;padding-left:12px;
+    background:linear-gradient(180deg,#fff3cf,#ffe08a 50%,#b98c1e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 8px 22px rgba(0,0,0,.65))}
+  .lobbySeats{display:grid;gap:9px;margin:16px 0 4px;text-align:left}
+  .lobbySeat{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:16px;
+    background:rgba(10,5,3,.6);border:1px solid rgba(232,185,60,.3)}
+  .lobbySeat.empty{opacity:.62;border-style:dashed}
+  .lobbySeat .miniAv{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;border:2px solid rgba(255,246,224,.85)}
+  .lobbySeat .miniAv svg{width:100%;height:100%;display:block}
+  .lobbySeat .who{flex:1;min-width:0}
+  .lobbySeat .who b{display:block;color:#fff6e0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lobbySeat .who span{color:var(--muted);font-size:12.5px;font-weight:700}
+  .lobbySeat .tag{font-size:11.5px;font-weight:900;letter-spacing:.6px;padding:4px 10px;border-radius:999px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c00}
+  .lobbySeat .tag.botTag{background:rgba(232,185,60,.16);color:var(--gold2);border:1px solid rgba(232,185,60,.45)}
+  #noteToast{position:fixed;left:50%;bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);
+    z-index:60;max-width:88vw;padding:11px 20px;border-radius:999px;text-align:center;
+    font-weight:800;font-size:14px;color:#fff6e0;opacity:0;pointer-events:none;transition:all .3s}
+  #noteToast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:680px){
+    .homePanel{padding:20px 16px 18px}
+    .modeTab{font-size:12px;padding:11px 3px}
+    #noteToast{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (prefers-reduced-motion:reduce){#tableGold{animation:none}.homePane.show{animation:none}}
   @media (prefers-reduced-motion:reduce){
     .neon .flick,.banner,.countNum.tick,.seat.turn .avatarBox,
     #hand .pcard.justAdded,#hand .pcard.dealIn{animation:none}
@@ -378,7 +465,8 @@
 
   <header id="topbar">
     <div id="scoreChip" class="glass" title="Tum safe / Tum bhabhi">🏆 <span id="scSafe">0</span><span class="sep">·</span>👑 <span id="scBhabhi">0</span></div>
-    <div class="seg glass" role="group" aria-label="Players">
+    <button type="button" class="iconBtn glass" id="homeBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/></svg></button>
+    <div class="seg glass" id="playerSeg" role="group" aria-label="Players">
       <button type="button" data-players="3" aria-pressed="false">3</button>
       <button type="button" data-players="4" aria-pressed="true">4</button>
       <button type="button" data-players="5" aria-pressed="false">5</button>
@@ -395,7 +483,7 @@
   <div id="tableWrap">
     <div class="trap" id="tableRim"></div>
     <div class="trap" id="tableGold"></div>
-    <div class="trap" id="felt">
+    <div class="trap" id="felt"><div id="feltEmblem">♠</div>
       <div id="deckStack"><div class="cardBack"><div class="mono"><span>TC</span></div></div><div class="cardBack"><div class="mono"><span>TC</span></div></div></div>
       <div id="chips">
         <div class="chipStack" style="--c1:#c0273d;right:86px;bottom:16px"></div>
@@ -418,6 +506,79 @@
   <div id="flyLayer"></div>
 </div>
 
+
+<div id="noteToast" class="glass" role="status"></div>
+
+<div class="overlay show" id="homeOverlay">
+  <div class="homePanel">
+    <div class="homeTitle"><span class="t1">THULLA</span> <span class="t2">CLUB</span></div>
+    <p class="homeSub">Bhabhi Thulla — bots ke saath ya doston ke saath private room me</p>
+    <div class="modeTabs" role="group" aria-label="Mode">
+      <button type="button" class="modeTab" data-mode="single" aria-pressed="true"><span class="ico">🤖</span>Bots ke saath khelo</button>
+      <button type="button" class="modeTab" data-mode="create" aria-pressed="false"><span class="ico">👑</span>Private Room banao</button>
+      <button type="button" class="modeTab" data-mode="join" aria-pressed="false"><span class="ico">🔑</span>Code se Join karo</button>
+    </div>
+
+    <div class="homePane show" id="pane-single">
+      <span class="fldLabel" style="text-align:center">Players kitne hon?</span>
+      <div class="segRow" id="homeSeg">
+        <button type="button" data-home-players="3" aria-pressed="false">3</button>
+        <button type="button" data-home-players="4" aria-pressed="true">4</button>
+        <button type="button" data-home-players="5" aria-pressed="false">5</button>
+      </div>
+      <button type="button" class="bigGold" id="homeStartBtn">▶ Game Start</button>
+      <p class="paneHint">Trained AI bots tumhe phansane ki poori koshish karein ge — cards aur thullay yaad rakhte hain.</p>
+    </div>
+
+    <div class="homePane" id="pane-create">
+      <label class="fldLabel" for="hostName">Tumhara naam</label>
+      <input class="fld" id="hostName" maxlength="12" placeholder="You" autocomplete="off">
+      <span class="fldLabel" style="text-align:center">Total players (dost + bots)</span>
+      <div class="segRow" id="roomSeg">
+        <button type="button" data-room-players="3" aria-pressed="false">3</button>
+        <button type="button" data-room-players="4" aria-pressed="true">4</button>
+        <button type="button" data-room-players="5" aria-pressed="false">5</button>
+      </div>
+      <button type="button" class="bigGold" id="createBtn">👑 Room Banao</button>
+      <p class="paneHint">6-digit code bane ga — doston ko bhejo, wo isi site par code daal kar join karein ge. Jo seats khali reh gayin, wahan trained bots khelein ge.</p>
+      <p class="errTxt" id="createError"></p>
+    </div>
+
+    <div class="homePane" id="pane-join">
+      <label class="fldLabel" for="guestName">Tumhara naam</label>
+      <input class="fld" id="guestName" maxlength="12" placeholder="Dost" autocomplete="off">
+      <label class="fldLabel" for="joinCode">6-digit room code</label>
+      <input class="fld codeFld" id="joinCode" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="------" autocomplete="off">
+      <button type="button" class="bigGold" id="joinBtn">🔑 Join Karo</button>
+      <p class="paneHint">Dost ne jo code bheja hai wo yahan likho — seedha usi ke room me pohanch jao ge.</p>
+      <p class="errTxt" id="joinError"></p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="lobbyOverlay">
+  <div class="homePanel">
+    <div class="homeTitle" style="font-size:clamp(26px,6vw,38px)"><span class="t1">PRIVATE</span> <span class="t2">ROOM</span></div>
+    <p class="homeSub" id="lobbySub">Ye code doston ko bhejo</p>
+    <div class="roomCode" id="lobbyCode">------</div>
+    <button type="button" class="ghostBtn" id="copyCodeBtn" style="width:auto;padding:10px 26px">📋 Copy Code</button>
+    <div class="lobbySeats" id="lobbySeats"></div>
+    <p class="paneHint" id="lobbyStatus"></p>
+    <button type="button" class="bigGold" id="lobbyStartBtn">▶ Game Start</button>
+    <button type="button" class="ghostBtn" id="lobbyLeaveBtn">Room Choro</button>
+    <p class="errTxt" id="lobbyError"></p>
+  </div>
+</div>
+
+<div class="overlay" id="hostGoneOverlay">
+  <div class="modal">
+    <div class="crown">🚪</div>
+    <h2>Host chala gaya</h2>
+    <p>Room banane wale ka connection khatam ho gaya, is liye game aage nahi barh sakti.</p>
+    <button type="button" class="goldBtn" id="hostGoneHomeBtn">Home par wapis jao</button>
+  </div>
+</div>
+
 <div class="overlay" id="countOverlay" aria-hidden="true">
   <div class="countWrap">
     <div class="countRing"><div class="countNum" id="countNum">5</div></div>
@@ -430,7 +591,9 @@
     <div class="crown" id="endEmoji">👑</div>
     <h2 id="endTitle">Bhabhi ban gaye!</h2>
     <p id="endDetail"></p>
+    <p id="endWait" style="display:none">Host ke dobara start karne ka intezar karo…</p>
     <button type="button" class="goldBtn" id="againBtn">↻ Phir Khelo</button>
+    <button type="button" class="ghostBtn" id="endHomeBtn">Home</button>
   </div>
 </div>
 
@@ -1077,6 +1240,16 @@ var dealAnim = false;
 var gameOverShown = false;
 var activeAnims = [];
 var score = { safe:0, bhabhi:0 };
+var mode = 'single';            // 'single' | 'host' | 'guest'
+var mySeat = 0;                 // engine seat of this device (host/single = 0)
+var legalIdsOverride = null;    // guest: host se aaye hue legal card ids
+var roomTotal = 4;
+var esc = function(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+function cleanName(v, fallback){
+  var n = String(v||'').replace(/[<>&"']/g,'').trim().slice(0,12);
+  return n || fallback;
+}
 var audioCtx = null;
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dur(ms){ return RM ? 1 : ms; }
@@ -1295,6 +1468,7 @@ function cardBackHTML(){
 
 /* ---------------- rendering ---------------- */
 function seatHTML(pid, name, avatarKey, count, isTurn, isSafe, n, isLeader){
+  avatarKey = avatarKey || 'you';
   var pos = seatPositions(n)[pid];
   var fan = (pid>0 && !isSafe && count>0)
     ? '<div class="miniFan '+fanSide(pid,n)+'">'+cardBackHTML()+cardBackHTML()+cardBackHTML()+'</div>' : '';
@@ -1304,7 +1478,7 @@ function seatHTML(pid, name, avatarKey, count, isTurn, isSafe, n, isLeader){
     + '<div class="avatarBox"><div class="face">'+avatarSVG(avatarKey)+'</div>'
     + (isSafe ? '' : '<span class="countBadge">'+count+'</span>')
     + '</div>'
-    + '<span class="namePill">'+(isSafe ? 'SAFE ✓' : (isLeader?'<span class="crownIco">♛</span>':'')+name)+'</span>'
+    + '<span class="namePill">'+(isSafe ? 'SAFE ✓' : (isLeader?'<span class="crownIco">♛</span>':'')+esc(name))+'</span>'
     + '</div>';
 }
 function renderSeats(){
@@ -1324,7 +1498,7 @@ function renderSeats(){
     var dispCount = (pendingPickup && pendingPickup.picker===p.id) ? pendingPickup.countBefore : p.hand.length;
     var isSafe = p.safe && dispCount===0;
     var isTurn = state.phase==='playing' && state.turn===p.id && !busy;
-    html += seatHTML(p.id, p.id===0?'You':p.name, p.id===0?'you':p.personality, dispCount, isTurn, isSafe, n, state.leader===p.id && state.phase==='playing');
+    html += seatHTML(p.id, p.name, p.avatarKey || (p.id===0?'you':p.personality), dispCount, isTurn, isSafe, n, state.leader===p.id && state.phase==='playing');
   });
   seatsEl.innerHTML = html;
 }
@@ -1362,7 +1536,7 @@ function handCardW(n){
 function renderHand(){
   if(!state){
     handEl.style.setProperty('--cw','80px');
-    handEl.innerHTML = '<div class="emptyHand glass">Players chuno, Start dabao ♠</div>';
+    handEl.innerHTML = '<div class="emptyHand glass">Thulla Club ♠</div>';
     return;
   }
   var me = state.players[0];
@@ -1374,7 +1548,8 @@ function renderHand(){
   }
   var myTurn = state.phase==='playing' && state.turn===0 && !busy;
   var legalIds = {};
-  if(myTurn) Engine.legalMoves(state,0).forEach(function(c){ legalIds[c.id]=true; });
+  if(myTurn){ if(legalIdsOverride) legalIdsOverride.forEach(function(id){ legalIds[id]=true; });
+    else Engine.legalMoves(state,0).forEach(function(c){ legalIds[c.id]=true; }); }
   var n = handCards.length;
   var cw = handCardW(n);
   handEl.style.setProperty('--cw', cw+'px');
@@ -1601,29 +1776,15 @@ function animateDeal(g, done){
 }
 
 /* ---------------- game flow ---------------- */
-function startGame(){
-  ensureAudio();
-  gen++;
-  var g = gen;
-  busy = true; displayTrick = null; gameOverShown = false;
-  pendingPickup = null; justAddedIds = {}; dealAnim = false;
-  cancelAnims();
-  bannerEl.innerHTML = '';
-  state = null;
-  $('endOverlay').classList.remove('show');
-  $('rulesOverlay').classList.remove('show');
-  renderAll();
-  turnPill.textContent = 'Cards bant rahe hain…';
-
+function runCountdown(g, done){
   var overlay = $('countOverlay'), num = $('countNum');
   overlay.classList.add('show');
   var n = 5;
   (function tick(){
     if(g!==gen) return;
     if(n===0){
-      overlay.classList.remove('show');
       sndBeep(true);
-      dealAndPlay(g);
+      if(done) done();
       return;
     }
     num.textContent = n;
@@ -1633,21 +1794,56 @@ function startGame(){
     setTimeout(tick, 1000);
   })();
 }
+function hideCountdown(){ $('countOverlay').classList.remove('show'); }
+function startGame(){
+  if(mode==='guest') return;
+  ensureAudio();
+  gen++;
+  var g = gen;
+  busy = true; displayTrick = null; gameOverShown = false;
+  pendingPickup = null; justAddedIds = {}; dealAnim = false; legalIdsOverride = null;
+  cancelAnims();
+  bannerEl.innerHTML = '';
+  state = null;
+  $('endOverlay').classList.remove('show');
+  $('rulesOverlay').classList.remove('show');
+  $('homeOverlay').classList.remove('show');
+  $('lobbyOverlay').classList.remove('show');
+  renderAll();
+  turnPill.textContent = 'Cards bant rahe hain…';
+  if(mode==='host') hostBroadcast({ type:'countdown' });
+  runCountdown(g, function(){
+    hideCountdown();
+    dealAndPlay(g);
+  });
+}
 function dealAndPlay(g){
-  var defs = [{ name:'Tum', isBot:false, personality:null }];
-  for(var i=1;i<playerCount;i++){
-    var key = PERSONALITY_KEYS[i-1];
-    defs.push({ name:AI.PERSONALITIES[key].label, isBot:true, personality:key });
+  var defs;
+  if(mode==='host'){
+    defs = room.seats.map(function(seat){
+      return { name:seat.name, isBot:seat.kind==='bot',
+               personality:seat.kind==='bot' ? seat.avatarKey : null,
+               avatarKey:seat.avatarKey };
+    });
+  } else {
+    defs = [{ name:'You', isBot:false, personality:null, avatarKey:'you' }];
+    for(var i=1;i<playerCount;i++){
+      var key = PERSONALITY_KEYS[i-1];
+      defs.push({ name:AI.PERSONALITIES[key].label, isBot:true, personality:key, avatarKey:key });
+    }
   }
   state = Engine.newGame(defs);
+  state.players.forEach(function(pl,i){ pl.avatarKey = defs[i].avatarKey; });
   memories = {};
   var allIds = state.players.map(function(p){ return p.id; });
   state.players.forEach(function(p){
     if(p.isBot) memories[p.id] = AI.createMemory(p.id, allIds);
   });
   busy = true; displayTrick = null; pendingPickup = null; dealAnim = true;
-  $('startBtn').textContent = '↻ Restart';
+  $('startBtn').textContent = mode==='host' ? '↻ Dobara' : '↻ Restart';
+  updateChrome();
   renderAll();
+  if(mode==='host') hostBroadcastSnapshots('snapshot');
   animateDeal(g, function(){
     dealAnim = false;
     busy = false;
@@ -1658,7 +1854,7 @@ function dealAndPlay(g){
 function scheduleNext(g, delay){
   if(g!==gen || !state) return;
   if(state.phase==='over'){ setTimeout(function(){ if(g===gen) showEnd(g); }, 450); return; }
-  if(state.turn===0){ renderAll(); return; }
+  if(!state.players[state.turn].isBot){ renderAll(); return; }
   var pid = state.turn;
   var wait = (delay!==undefined) ? delay : (state.players[0].safe ? 360 : T_BOT_THINK);
   setTimeout(function(){
@@ -1672,25 +1868,40 @@ function scheduleNext(g, delay){
 function humanPlay(cardId){
   if(!state || busy || state.phase!=='playing' || state.turn!==0) return;
   ensureAudio();
+  if(mode==='guest'){
+    busy = true; renderAll();
+    if(!guestSend({ type:'move', cardId:cardId })){
+      busy = false; renderAll();
+      showNote('Connection nahi hai — host se rabta toota hua hai');
+    }
+    return;
+  }
   doMove(0, cardId, gen);
 }
 function doMove(pid, cardId, g){
   var prevTrick = state.trick.slice();
-  var src = sourceInfo(pid, cardId);
-  var handLefts = captureHandLefts();
   var events;
   try{ events = Engine.applyMove(state, pid, cardId); }
-  catch(e){ return; }
-  busy = true;
+  catch(e){ return false; }
   Object.keys(memories).forEach(function(id){ AI.observe(memories[id], events); });
-
+  if(mode==='host') hostBroadcastMove(events);
+  animateMove(pid, events, prevTrick, g, function(){ scheduleNext(g, state && state.phase==='over' ? 0 : 380); });
+  return true;
+}
+/* Ek chaal ki animation: card ur kar center, phir thulla/saaf collect.
+   state pehle hi nayi halat par hota hai; displayTrick/pendingPickup purani
+   halat dikhate hain taake flow smooth rahe. Single, host aur guest teeno
+   yahi istemal karte hain. */
+function animateMove(pid, events, prevTrick, g, onDone){
+  var src = sourceInfo(pid, events.filter(function(e){return e.type==='play';})[0].card.id);
+  var handLefts = captureHandLefts();
+  busy = true;
   var playEv = events.filter(function(e){return e.type==='play';})[0];
   var snapshot = prevTrick.concat([{ player:pid, card:playEv.card }]);
   var pickup = events.filter(function(e){return e.type==='pickup';})[0];
   var saaf = events.filter(function(e){return e.type==='saaf';})[0];
   var firstDone = events.filter(function(e){return e.type==='firstTrickDone';})[0];
   var resolved = !!(pickup || saaf || firstDone);
-
   if(pickup){
     var pickedIds = {};
     pickup.cards.forEach(function(c){ pickedIds[c.id]=true; });
@@ -1701,12 +1912,9 @@ function doMove(pid, cardId, g){
       cardIds: pickedIds
     };
   }
-
-  /* purani trick waisi ki waisi, haath slide ho kar jagah bharta hai, card urta hai */
   displayTrick = prevTrick;
   renderAll();
   flipHand(handLefts);
-
   flyToTrick(playEv.card, pid, src, g, function(){
     displayTrick = snapshot;
     renderAll();
@@ -1714,7 +1922,7 @@ function doMove(pid, cardId, g){
     if(!resolved){
       busy = false;
       renderAll();
-      scheduleNext(g);
+      if(onDone) onDone();
       return;
     }
     if(pickup){ showBanner(); sndThulla(); }
@@ -1732,7 +1940,7 @@ function doMove(pid, cardId, g){
           justAddedIds = {};
           handEl.querySelectorAll('.justAdded').forEach(function(el){ el.classList.remove('justAdded'); });
         }, 520);
-        scheduleNext(g, state.phase==='over' ? 0 : 380);
+        if(onDone) onDone();
       });
     }, dur(pickup ? T_PICKUP_PAUSE : T_SAAF_PAUSE));
   });
@@ -1758,24 +1966,519 @@ function showEnd(g){
   }
   renderAll();
   sndEnd();
+  $('againBtn').style.display = mode==='guest' ? 'none' : '';
+  $('endWait').style.display = mode==='guest' ? '' : 'none';
+  $('againBtn').textContent = mode==='host' ? '↻ Dobara Khelo (wahi room)' : '↻ Phir Khelo';
   $('endEmoji').textContent = emoji;
   $('endTitle').textContent = title;
   $('endDetail').textContent = detail;
   $('endOverlay').classList.add('show');
 }
 
-/* ---------------- controls ---------------- */
-document.querySelectorAll('[data-players]').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    playerCount = parseInt(btn.getAttribute('data-players'),10);
-    document.querySelectorAll('[data-players]').forEach(function(b){
-      b.setAttribute('aria-pressed', b===btn ? 'true' : 'false');
+/* ---------------- multiplayer (PeerJS, host-authoritative) ----------------
+   Apna server nahi hai: room banane wala HOST hai, usi ka browser engine +
+   trained bots chalata hai, dost WebRTC se seedha us se connect hote hain.
+   Har dost ko sirf usi ke cards bheje jate hain. */
+var peer = null, hostConn = null, leaving = false;
+var room = null;   // host: {code, seats:[{name,kind,avatarKey,conn}]}
+var guestLobby = null;
+var guestMoveQueue = [], guestAnimating = false;
+var pendingGuestMove = null;
+var GUEST_AVATARS = ['bhaijan','don','chacha','ustad'];
+var peerLibPromise = null;
+
+function loadPeerJS(){
+  if(window.Peer) return Promise.resolve();
+  if(peerLibPromise) return peerLibPromise;
+  peerLibPromise = new Promise(function(resolve, reject){
+    var sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
+    sc.onload = function(){ window.Peer ? resolve() : reject(new Error('load')); };
+    sc.onerror = function(){ peerLibPromise = null; reject(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+  return peerLibPromise;
+}
+var noteTimer = null;
+function showNote(msg){
+  var t = $('noteToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+}
+function showErr(id, msg){
+  var e = $(id);
+  if(!msg){ e.classList.remove('show'); e.textContent=''; return; }
+  e.textContent = msg; e.classList.add('show');
+}
+function updateChrome(){
+  var mp = mode !== 'single';
+  $('playerSeg').style.display = mp ? 'none' : '';
+  $('startBtn').style.display = mode==='guest' ? 'none' : '';
+  if(mode==='host') $('startBtn').textContent = state ? '↻ Dobara' : '▶ Start';
+  if(mode==='single' && !state) $('startBtn').textContent = '▶ Start';
+}
+function setPlayerCount(n){
+  playerCount = n;
+  document.querySelectorAll('[data-players]').forEach(function(b){
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-players'),10)===n ? 'true':'false');
+  });
+  document.querySelectorAll('[data-home-players]').forEach(function(b){
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-home-players'),10)===n ? 'true':'false');
+  });
+  if(!state) renderAll();
+}
+function lobbySeatRows(seats, total){
+  var html = '';
+  for(var i=0;i<total;i++){
+    var seat = seats[i] || { kind:'empty' };
+    if(seat.kind==='empty'){
+      html += '<div class="lobbySeat empty"><div class="miniAv">'+avatarSVG('don')+'</div>'
+        + '<div class="who"><b>Khali seat</b><span>Dost na aaya to trained bot khelega</span></div>'
+        + '<span class="tag botTag">BOT</span></div>';
+    } else {
+      var sub = seat.kind==='host' ? 'Room banane wala' : (seat.kind==='bot' ? 'Trained AI bot' : 'Dost — online');
+      var tag = seat.kind==='host' ? 'HOST' : (seat.kind==='bot' ? 'BOT' : 'READY');
+      html += '<div class="lobbySeat"><div class="miniAv">'+avatarSVG(seat.avatarKey||'you')+'</div>'
+        + '<div class="who"><b>'+esc(seat.name)+'</b><span>'+sub+'</span></div>'
+        + '<span class="tag'+(seat.kind==='bot'?' botTag':'')+'">'+tag+'</span></div>';
+    }
+  }
+  return html;
+}
+function renderLobby(){
+  var isHost = mode==='host';
+  var data = isHost ? { code:room.code, total:room.seats.length, seats:room.seats } : guestLobby;
+  if(!data) return;
+  $('lobbyCode').textContent = data.code;
+  $('lobbySeats').innerHTML = lobbySeatRows(data.seats, data.total);
+  $('lobbySub').textContent = isHost ? 'Ye code doston ko bhejo — wo isi site par Join karein ge'
+                                     : 'Tum room me ho — host ke start ka intezar karo';
+  var humans = data.seats.filter(function(x){ return x.kind==='host'||x.kind==='human'; }).length;
+  $('lobbyStatus').textContent = isHost
+    ? humans+' banday online hain. Jab chaho Game Start dabao — khali seats par trained bots khelein ge.'
+    : 'Host jab Game Start dabaye ga, game sab ki screen par ek saath shuru ho jaye gi.';
+  $('lobbyStartBtn').style.display = isHost ? '' : 'none';
+}
+
+/* ---- host ---- */
+function hostBroadcast(msg){
+  if(!room) return;
+  room.seats.forEach(function(seat){
+    if(seat.conn && seat.conn.open){ try{ seat.conn.send(msg); }catch(e){} }
+  });
+}
+function lobbyPayload(){
+  return { type:'lobby', code:room.code, total:room.seats.length,
+    seats: room.seats.map(function(x){ return { name:x.name, kind:x.kind, avatarKey:x.avatarKey }; }) };
+}
+function snapshotFor(seat){
+  return {
+    total: state.players.length, mySeat: seat,
+    players: state.players.map(function(pl){
+      return { seat:pl.id, name:pl.name, avatarKey:pl.avatarKey||'you',
+               kind: pl.isBot ? 'bot' : (pl.id===0 ? 'host' : 'human'),
+               count: pl.hand.length, safe: pl.safe,
+               hand: pl.id===seat ? pl.hand : null };
+    }),
+    turn: state.turn, leader: state.leader, leadSuit: state.leadSuit,
+    firstTrick: state.firstTrick, phase: state.phase, bhabhi: state.bhabhi,
+    safeOrder: state.safeOrder.slice(),
+    trick: state.trick.map(function(t){ return { player:t.player, card:t.card }; }),
+    legalIds: (state.phase==='playing' && state.turn===seat)
+      ? Engine.legalMoves(state, seat).map(function(c){ return c.id; }) : []
+  };
+}
+function hostBroadcastSnapshots(type){
+  if(!room || !state) return;
+  room.seats.forEach(function(seat, i){
+    if(seat.conn && seat.conn.open){
+      try{ seat.conn.send({ type:type, snapshot:snapshotFor(i) }); }catch(e){}
+    }
+  });
+}
+function hostBroadcastMove(events){
+  if(!room || !state) return;
+  var plain = JSON.parse(JSON.stringify(events));
+  room.seats.forEach(function(seat, i){
+    if(seat.conn && seat.conn.open){
+      try{ seat.conn.send({ type:'move', events:plain, snapshot:snapshotFor(i) }); }catch(e){}
+    }
+  });
+}
+function processPendingGuestMove(){
+  if(!pendingGuestMove) return;
+  if(busy || !state || state.phase!=='playing'){
+    if(state && state.phase==='playing') setTimeout(processPendingGuestMove, 220);
+    return;
+  }
+  var m = pendingGuestMove; pendingGuestMove = null;
+  if(state.turn!==m.seat) return;
+  var legal = Engine.legalMoves(state, m.seat);
+  if(!legal.some(function(c){ return c.id===m.cardId; })) return;
+  doMove(m.seat, m.cardId, gen);
+}
+function fillBots(){
+  var used = room.seats.filter(function(x){ return x.kind==='bot'; })
+                        .map(function(x){ return x.avatarKey; });
+  room.seats.forEach(function(seat){
+    if(seat.kind==='empty'){
+      var key = PERSONALITY_KEYS.filter(function(k){ return used.indexOf(k)===-1; })[0]
+             || PERSONALITY_KEYS[Math.floor(Math.random()*4)];
+      used.push(key);
+      seat.kind = 'bot'; seat.avatarKey = key;
+      seat.name = AI.PERSONALITIES[key].label;
+    }
+  });
+}
+function convertSeatToBot(seatIdx){
+  var seat = room.seats[seatIdx];
+  var oldName = seat.name;
+  var used = room.seats.filter(function(x){ return x.kind==='bot'; }).map(function(x){ return x.avatarKey; });
+  var key = PERSONALITY_KEYS.filter(function(k){ return used.indexOf(k)===-1; })[0] || 'don';
+  seat.kind = 'bot'; seat.avatarKey = key; seat.name = AI.PERSONALITIES[key].label; seat.conn = null;
+  if(state && state.phase==='playing' && state.players[seatIdx]){
+    var pl = state.players[seatIdx];
+    pl.isBot = true; pl.personality = key; pl.avatarKey = key;
+    pl.name = AI.PERSONALITIES[key].label;
+    var mem = AI.createMemory(seatIdx, state.players.map(function(x){ return x.id; }));
+    state.discard.forEach(function(c){ mem.discarded[c.id] = true; });
+    memories[seatIdx] = mem;
+    renderAll();
+    if(state.turn===seatIdx && !busy) scheduleNext(gen, 550);
+  }
+  hostBroadcast({ type:'note', msg: oldName+' chala gaya — us ki seat bot ne sambhal li' });
+  showNote(oldName+' chala gaya — seat bot ne sambhal li');
+}
+function hostOnConnection(conn){
+  var seatIdx = -1;
+  conn.on('data', function(msg){
+    if(!msg || typeof msg!=='object') return;
+    if(msg.type==='hello' && seatIdx===-1){
+      if(state && state.phase==='playing'){
+        try{ conn.send({ type:'error', msg:'Game shuru ho chuki hai — host se naya code mango ya agli game ka intezar karo.' }); }catch(e){}
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 350);
+        return;
+      }
+      seatIdx = room.seats.findIndex(function(x){ return x.kind==='empty'; });
+      if(seatIdx===-1){
+        try{ conn.send({ type:'error', msg:'Room full hai — saari seats bhar gayin.' }); }catch(e){}
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 350);
+        return;
+      }
+      var seat = room.seats[seatIdx];
+      seat.kind = 'human'; seat.conn = conn;
+      seat.name = cleanName(msg.name, 'Dost '+seatIdx);
+      seat.avatarKey = GUEST_AVATARS[(seatIdx-1) % GUEST_AVATARS.length];
+      try{
+        conn.send({ type:'welcome', seat:seatIdx });
+        conn.send(lobbyPayload());
+      }catch(e){}
+      hostBroadcast(lobbyPayload());
+      renderLobby();
+      showNote(seat.name+' room me aa gaya');
+      return;
+    }
+    if(msg.type==='move' && seatIdx>0){
+      pendingGuestMove = { seat:seatIdx, cardId:msg.cardId };
+      processPendingGuestMove();
+    }
+  });
+  function gone(){
+    if(seatIdx<=0 || !room) return;
+    var seat = room.seats[seatIdx];
+    if(!seat || seat.conn!==conn) return;
+    if(state && state.phase==='playing'){ convertSeatToBot(seatIdx); }
+    else {
+      var nm = seat.name;
+      seat.kind='empty'; seat.name=''; seat.conn=null; seat.avatarKey='don';
+      hostBroadcast(lobbyPayload());
+      renderLobby();
+      showNote(nm+' room se chala gaya');
+    }
+    seatIdx = -1;
+  }
+  conn.on('close', gone);
+  conn.on('error', gone);
+}
+function createRoom(){
+  ensureAudio();
+  showErr('createError','');
+  var btn = $('createBtn');
+  btn.disabled = true; btn.textContent = 'Room ban raha hai…';
+  loadPeerJS().then(function(){
+    var attempts = 0;
+    (function attempt(){
+      attempts++;
+      var code = String(Math.floor(100000 + Math.random()*900000));
+      var p = new Peer('thulla-club-'+code);
+      var settled = false;
+      p.on('open', function(){
+        if(settled) return; settled = true;
+        peer = p; mode = 'host'; mySeat = 0; leaving = false;
+        room = { code:code, seats:[] };
+        room.seats.push({ name:cleanName($('hostName').value,'You'), kind:'host', avatarKey:'you', conn:null });
+        for(var i=1;i<roomTotal;i++) room.seats.push({ name:'', kind:'empty', avatarKey:'don', conn:null });
+        playerCount = roomTotal;
+        btn.disabled = false; btn.textContent = '👑 Room Banao';
+        $('homeOverlay').classList.remove('show');
+        $('lobbyOverlay').classList.add('show');
+        updateChrome(); renderLobby(); renderAll();
+      });
+      p.on('connection', hostOnConnection);
+      p.on('error', function(err){
+        if(settled){
+          if(err && err.type==='network') showNote('Internet connection me masla hai');
+          return;
+        }
+        settled = true;
+        try{ p.destroy(); }catch(e){}
+        if(err && err.type==='unavailable-id' && attempts<6){ attempt(); return; }
+        btn.disabled = false; btn.textContent = '👑 Room Banao';
+        showErr('createError','Room nahi ban saka — internet check karke dobara try karo.');
+      });
+    })();
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = '👑 Room Banao';
+    showErr('createError','Multiplayer library load nahi hui — internet check karke dobara try karo.');
+  });
+}
+
+/* ---- guest ---- */
+function guestSend(msg){
+  if(hostConn && hostConn.open){ try{ hostConn.send(msg); return true; }catch(e){} }
+  return false;
+}
+function dispSeat(seat){ var n = state ? state.players.length : roomTotal; return (seat - mySeat + n) % n; }
+function stateFromSnapshot(snap){
+  var n = snap.total; roomTotal = n; playerCount = n;
+  var players = [];
+  for(var d=0; d<n; d++){
+    var seat = (mySeat + d) % n;
+    var sp = snap.players[seat];
+    var hand = sp.hand ? sp.hand.slice() : [];
+    if(!sp.hand) for(var i=0;i<sp.count;i++) hand.push({ id:'back-'+seat+'-'+i, suit:'S', rank:2 });
+    players.push({ id:d, seat:seat, name:sp.name, avatarKey:sp.avatarKey,
+                   isBot:sp.kind==='bot', personality:sp.avatarKey, hand:hand, safe:sp.safe });
+  }
+  return {
+    players:players,
+    leader:(snap.leader - mySeat + n) % n,
+    turn:(snap.turn - mySeat + n) % n,
+    trick:snap.trick.map(function(t){ return { player:(t.player - mySeat + n) % n, card:t.card }; }),
+    leadSuit:snap.leadSuit, firstTrick:snap.firstTrick, phase:snap.phase,
+    bhabhi: snap.bhabhi===null ? null : (snap.bhabhi - mySeat + n) % n,
+    safeOrder:snap.safeOrder.map(function(x){ return (x - mySeat + n) % n; }),
+    participants:players.map(function(x){ return x.id; }),
+    discard:[]
+  };
+}
+function guestOnMessage(msg){
+  if(!msg || typeof msg!=='object') return;
+  if(msg.type==='welcome'){ mySeat = msg.seat; return; }
+  if(msg.type==='lobby'){
+    guestLobby = msg; roomTotal = msg.total; playerCount = msg.total;
+    $('homeOverlay').classList.remove('show');
+    if(!state) $('lobbyOverlay').classList.add('show');
+    renderLobby();
+    return;
+  }
+  if(msg.type==='error'){
+    showErr('joinError', msg.msg || 'Join nahi ho saka.');
+    leaveRoom(true);
+    $('homeOverlay').classList.add('show');
+    return;
+  }
+  if(msg.type==='note'){ showNote(msg.msg); return; }
+  if(msg.type==='countdown'){
+    gen++; var g = gen;
+    busy = true; displayTrick = null; pendingPickup = null; gameOverShown = false;
+    cancelAnims(); bannerEl.innerHTML = '';
+    $('endOverlay').classList.remove('show');
+    $('lobbyOverlay').classList.remove('show');
+    $('homeOverlay').classList.remove('show');
+    state = null; renderAll();
+    turnPill.textContent = 'Cards bant rahe hain…';
+    runCountdown(g, null);   /* snapshot aane par overlay band ho ga */
+    return;
+  }
+  if(msg.type==='snapshot'){
+    var g2 = gen;
+    state = stateFromSnapshot(msg.snapshot);
+    legalIdsOverride = msg.snapshot.legalIds;
+    hideCountdown();
+    $('lobbyOverlay').classList.remove('show');
+    busy = true; displayTrick = null; pendingPickup = null; dealAnim = true;
+    updateChrome(); renderAll();
+    animateDeal(g2, function(){
+      dealAnim = false; busy = false; renderAll();
     });
-    if(!state) renderAll();
+    return;
+  }
+  if(msg.type==='move'){
+    guestMoveQueue.push(msg);
+    processGuestMoves();
+  }
+}
+function processGuestMoves(){
+  if(guestAnimating || !guestMoveQueue.length) return;
+  var msg = guestMoveQueue.shift();
+  guestAnimating = true;
+  var g3 = gen;
+  var prevTrick = state ? state.trick.slice() : [];
+  state = stateFromSnapshot(msg.snapshot);
+  legalIdsOverride = msg.snapshot.legalIds;
+  var events = msg.events.map(function(ev){
+    var c = JSON.parse(JSON.stringify(ev));
+    if(c.player!==undefined) c.player = dispSeat(c.player);
+    if(c.picker!==undefined) c.picker = dispSeat(c.picker);
+    if(c.thullaBy!==undefined && c.thullaBy!==null) c.thullaBy = dispSeat(c.thullaBy);
+    if(c.winner!==undefined) c.winner = dispSeat(c.winner);
+    if(c.bhabhi!==undefined && c.bhabhi!==null) c.bhabhi = dispSeat(c.bhabhi);
+    return c;
+  });
+  var playEv = events.filter(function(e){ return e.type==='play'; })[0];
+  if(!playEv){ guestAnimating = false; busy = false; renderAll(); processGuestMoves(); return; }
+  animateMove(playEv.player, events, prevTrick, g3, function(){
+    guestAnimating = false;
+    if(state && state.phase==='over' && !guestMoveQueue.length)
+      setTimeout(function(){ showEnd(g3); }, 350);
+    else renderAll();
+    processGuestMoves();
+  });
+}
+function joinRoom(){
+  ensureAudio();
+  showErr('joinError','');
+  var code = $('joinCode').value.replace(/\D/g,'');
+  if(code.length!==6){ showErr('joinError','6-digit code likho — masalan 483920.'); return; }
+  var btn = $('joinBtn');
+  btn.disabled = true; btn.textContent = 'Join ho raha hai…';
+  loadPeerJS().then(function(){
+    leaving = false;
+    peer = new Peer();
+    var joined = false, failed = false;
+    var timeout = setTimeout(function(){
+      if(joined || failed) return;
+      failed = true;
+      btn.disabled = false; btn.textContent = '🔑 Join Karo';
+      showErr('joinError','Ye code wala room nahi mila, code check karo.');
+      leaveRoom(true);
+    }, 15000);
+    peer.on('open', function(){
+      hostConn = peer.connect('thulla-club-'+code, { reliable:true });
+      hostConn.on('open', function(){
+        joined = true; clearTimeout(timeout);
+        mode = 'guest';
+        btn.disabled = false; btn.textContent = '🔑 Join Karo';
+        guestSend({ type:'hello', name:cleanName($('guestName').value,'Dost') });
+        updateChrome();
+      });
+      hostConn.on('data', guestOnMessage);
+      function hostGone(){
+        if(leaving || mode!=='guest') return;
+        clearTimeout(timeout);
+        if(!joined){
+          if(failed) return;
+          failed = true;
+          btn.disabled = false; btn.textContent = '🔑 Join Karo';
+          showErr('joinError','Ye code wala room nahi mila, code check karo.');
+          leaveRoom(true);
+          return;
+        }
+        $('lobbyOverlay').classList.remove('show');
+        hideCountdown();
+        $('hostGoneOverlay').classList.add('show');
+      }
+      hostConn.on('close', hostGone);
+      hostConn.on('error', hostGone);
+    });
+    peer.on('error', function(err){
+      if(joined || failed) return;
+      failed = true; clearTimeout(timeout);
+      btn.disabled = false; btn.textContent = '🔑 Join Karo';
+      showErr('joinError', (err && err.type==='peer-unavailable')
+        ? 'Ye code wala room nahi mila, code check karo.'
+        : 'Join nahi ho saka — internet check karke dobara try karo.');
+      leaveRoom(true);
+    });
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = '🔑 Join Karo';
+    showErr('joinError','Multiplayer library load nahi hui — internet check karke dobara try karo.');
+  });
+}
+function leaveRoom(silent){
+  leaving = true;
+  try{ if(hostConn) hostConn.close(); }catch(e){}
+  try{ if(peer) peer.destroy(); }catch(e){}
+  peer = null; hostConn = null; room = null; guestLobby = null;
+  mode = 'single'; mySeat = 0; legalIdsOverride = null;
+  guestMoveQueue = []; guestAnimating = false; pendingGuestMove = null;
+  gen++; state = null; busy = false; displayTrick = null; pendingPickup = null;
+  cancelAnims(); bannerEl.innerHTML = '';
+  hideCountdown();
+  $('lobbyOverlay').classList.remove('show');
+  $('endOverlay').classList.remove('show');
+  $('hostGoneOverlay').classList.remove('show');
+  updateChrome(); renderAll();
+  if(!silent) $('homeOverlay').classList.add('show');
+}
+
+/* ---------------- controls ---------------- */
+document.querySelectorAll('.modeTab').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.modeTab').forEach(function(b){
+      b.setAttribute('aria-pressed', b===btn ? 'true':'false');
+    });
+    ['single','create','join'].forEach(function(m){
+      $('pane-'+m).classList.toggle('show', m===btn.getAttribute('data-mode'));
+    });
   });
 });
-$('startBtn').addEventListener('click', startGame);
-$('againBtn').addEventListener('click', startGame);
+document.querySelectorAll('[data-players]').forEach(function(btn){
+  btn.addEventListener('click',function(){ setPlayerCount(parseInt(btn.getAttribute('data-players'),10)); });
+});
+document.querySelectorAll('[data-home-players]').forEach(function(btn){
+  btn.addEventListener('click',function(){ setPlayerCount(parseInt(btn.getAttribute('data-home-players'),10)); });
+});
+document.querySelectorAll('[data-room-players]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    roomTotal = parseInt(btn.getAttribute('data-room-players'),10);
+    document.querySelectorAll('[data-room-players]').forEach(function(b){
+      b.setAttribute('aria-pressed', b===btn ? 'true':'false');
+    });
+  });
+});
+$('homeStartBtn').addEventListener('click', function(){ mode='single'; startGame(); });
+$('createBtn').addEventListener('click', createRoom);
+$('joinBtn').addEventListener('click', joinRoom);
+$('joinCode').addEventListener('keydown', function(e){ if(e.key==='Enter') joinRoom(); });
+$('lobbyStartBtn').addEventListener('click', function(){
+  if(mode!=='host' || !room) return;
+  fillBots();
+  hostBroadcast(lobbyPayload());
+  startGame();
+});
+$('lobbyLeaveBtn').addEventListener('click', function(){ leaveRoom(false); });
+$('copyCodeBtn').addEventListener('click', function(){
+  var code = $('lobbyCode').textContent;
+  function done(){ showNote('Code copy ho gaya: '+code); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){ showNote('Code: '+code); });
+  } else showNote('Code: '+code);
+});
+$('homeBtn').addEventListener('click', function(){ leaveRoom(false); });
+$('endHomeBtn').addEventListener('click', function(){ leaveRoom(false); });
+$('hostGoneHomeBtn').addEventListener('click', function(){ leaveRoom(false); });
+$('startBtn').addEventListener('click', function(){
+  if(mode==='host' && room){ fillBots(); }
+  startGame();
+});
+$('againBtn').addEventListener('click', function(){
+  if(mode==='host' && room){ fillBots(); hostBroadcast(lobbyPayload()); }
+  startGame();
+});
 $('soundTog').addEventListener('click',function(){
   soundOn = !soundOn;
   $('soundTog').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
