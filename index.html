@@ -5,351 +5,447 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Bhabhi Thulla Game</title>
+<title>Bhabhi Thulla</title>
 <style>
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
-    --bg:#0d1510; --panel:#16211a; --panel2:#1c2b21; --line:#2e4536;
-    --gold:#e8b93e; --gold2:#f6d67c; --cream:#fff8e7; --ink:#f2ead2;
-    --muted:#a9bda9; --red:#d63a3a; --green:#1e7a46; --felt1:#2a9d5c; --felt2:#145c33;
+    --gold:#d4af37;--gold2:#f3d97e;--gold3:#9a7b1e;--cream:#fff8e7;
+    --ink:#e9e2cf;--muted:#9aa78f;--red:#c0273d;
   }
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;height:100%}
   body{
-    background:
-      radial-gradient(1100px 500px at 50% -120px, #234434 0%, transparent 60%),
-      var(--bg);
-    color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    min-height:100vh;
+    color:var(--ink);overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%,#1d3a2a 0%,#0c1a12 45%,#050a07 100%);
   }
-  button{font:inherit;cursor:pointer;min-height:40px}
-  .wrap{max-width:1260px;margin:0 auto;padding:14px 14px 28px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(90% 70% at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%);}
+  button{font:inherit;cursor:pointer}
+  #stage{position:relative;height:100dvh;display:flex;flex-direction:column;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 
-  /* ---------- header / controls ---------- */
-  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-  .title h1{
-    margin:0;font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(26px,5vw,42px);
-    letter-spacing:.5px;line-height:1;color:var(--cream);
-    text-shadow:0 2px 0 #7a5a00,0 4px 14px rgba(0,0,0,.55);
+  /* ---------- top bar ---------- */
+  #topbar{
+    position:relative;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:10px 16px 4px;
   }
-  .title h1 .gold{color:var(--gold)}
-  .title p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:560px}
-  .scoreboard{display:flex;gap:8px;flex-wrap:wrap}
-  .score{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 12px;text-align:center;min-width:78px}
-  .score b{display:block;font-size:20px;color:var(--gold2);line-height:1.1}
-  .score span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-
-  .controls{
-    margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  .brand{
+    font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:3px;
+    font-size:clamp(15px,2.6vw,21px);white-space:nowrap;
+    background:linear-gradient(180deg,#f9ecc0,#d4af37 55%,#8a6d1c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
   }
-  .controls .lbl{font-size:13px;color:var(--muted);font-weight:700}
-  .seg{display:flex;background:#0b120d;border:1px solid var(--line);border-radius:999px;padding:3px}
-  .seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-weight:800;min-height:38px}
-  .seg button[aria-pressed="true"]{background:var(--gold);color:#241a00}
-  .startBtn{
-    border:0;border-radius:999px;padding:12px 30px;font-weight:900;font-size:17px;letter-spacing:.4px;
-    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;
-    box-shadow:0 4px 0 #8a6a10,0 10px 22px rgba(0,0,0,.45);
-  }
-  .startBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a10}
-  .tog{
-    border:1px solid var(--line);background:var(--panel2);color:var(--muted);
-    border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;min-height:40px;
-  }
-  .tog[aria-pressed="true"]{color:#0f1c12;background:#9fd8ae;border-color:#9fd8ae}
+  .brand .sp{letter-spacing:0}
   .spacer{flex:1}
-
-  /* ---------- layout ---------- */
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:14px;align-items:start}
-  @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .glass{
+    background:rgba(255,248,231,.06);border:1px solid rgba(212,175,55,.35);
+    backdrop-filter:blur(8px);border-radius:999px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.35);
+  }
+  .seg{display:flex;padding:3px;gap:2px}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);border-radius:999px;
+    width:38px;height:34px;font-weight:800;font-size:15px;transition:all .18s;
+  }
+  .seg button[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1e00;
+    box-shadow:0 3px 10px rgba(212,175,55,.45);
+  }
+  #startBtn{
+    border:1px solid #f3d97e;border-radius:999px;padding:0 26px;height:40px;
+    font-weight:900;font-size:15px;letter-spacing:.6px;color:#2a1e00;
+    background:linear-gradient(180deg,#f9ecc0,#d4af37 60%,#b08d26);
+    box-shadow:0 4px 0 #6e5510,0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 #fffbe9;
+    transition:transform .12s,box-shadow .12s;
+  }
+  #startBtn:hover{transform:translateY(-1px)}
+  #startBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e5510,0 6px 14px rgba(0,0,0,.5)}
+  .iconBtn{
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    color:var(--gold2);transition:all .18s;padding:0;
+  }
+  .iconBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .iconBtn[aria-pressed="false"]{color:#5d6a5c;opacity:.65}
+  #scoreChip{
+    display:flex;align-items:center;gap:7px;padding:0 14px;height:40px;
+    font-weight:800;font-size:14px;color:var(--cream);white-space:nowrap;
+  }
+  #scoreChip .sep{color:rgba(212,175,55,.6)}
 
   /* ---------- table ---------- */
-  .tableZone{position:relative}
-  .table{
-    position:relative;height:540px;border-radius:50%/46%;
-    background:radial-gradient(ellipse at 50% 42%,var(--felt1) 0%,#1d7a44 55%,var(--felt2) 100%);
-    border:14px solid #5b3a1e;
-    box-shadow:inset 0 0 0 3px rgba(232,185,62,.35),inset 0 0 90px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.5);
-    overflow:hidden;
+  #tableWrap{position:relative;flex:1;min-height:0;padding:6px 14px 0}
+  #table{
+    position:absolute;inset:4px 12px 2px;margin:0 auto;max-width:1120px;
+    border-radius:50%/50%;padding:16px;
+    background:
+      linear-gradient(160deg,#6b4423,#3d2513 30%,#5a3a1e 55%,#2e1c0d 80%,#54351b);
+    box-shadow:
+      inset 0 2px 3px rgba(255,220,160,.45),inset 0 -6px 14px rgba(0,0,0,.65),
+      0 30px 70px rgba(0,0,0,.65),0 0 90px rgba(212,175,55,.07);
   }
-  @media (max-width:640px){.table{height:470px;border-width:10px;border-radius:44px}}
-  .table::after{
-    content:"BHABHI THULLA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);
-    font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(20px,4vw,36px);letter-spacing:3px;
-    color:rgba(255,248,231,.10);white-space:nowrap;pointer-events:none;
+  #felt{
+    position:relative;width:100%;height:100%;border-radius:50%/50%;overflow:hidden;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 42%,#2e9e63 0%,#1f7a49 42%,#145c33 72%,#0d4525 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(212,175,55,.5),inset 0 0 0 10px rgba(0,0,0,.14),
+      inset 0 0 110px rgba(0,0,0,.55);
   }
-  .seat{
-    position:absolute;transform:translate(-50%,-50%);width:158px;max-width:38vw;z-index:3;
-    background:rgba(10,22,14,.82);border:2px solid rgba(255,248,231,.16);border-radius:16px;
-    padding:8px 10px;text-align:center;transition:border-color .2s,box-shadow .2s;
+  #felt::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 2px,transparent 2px 4px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 2px,transparent 2px 4px);}
+  #felt::after{content:"";position:absolute;inset:9% 7%;border-radius:50%/50%;pointer-events:none;
+    border:1.5px solid rgba(243,217,126,.28);}
+  #emblem{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    text-align:center;pointer-events:none;user-select:none;
   }
-  .seat.turn{border-color:var(--gold);animation:turnPulse 1.1s ease-in-out 4;box-shadow:0 0 0 3px rgba(232,185,62,.4),0 0 22px rgba(232,185,62,.55)}
-  @keyframes turnPulse{0%,100%{box-shadow:0 0 0 3px rgba(232,185,62,.30),0 0 14px rgba(232,185,62,.35)}50%{box-shadow:0 0 0 4px rgba(232,185,62,.55),0 0 30px rgba(232,185,62,.7)}}
-  .seat.safeSeat{opacity:.75;border-color:#7fd79a}
-  .avatar{
-    width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;
-    font-family:"Arial Black",system-ui,sans-serif;font-size:19px;color:#1c1400;
-    background:linear-gradient(180deg,var(--gold2),var(--gold));border:2px solid #fff3cf;position:relative;
+  #emblem .suit{font-size:clamp(34px,6vw,58px);line-height:1;color:rgba(243,217,126,.16)}
+  #emblem .word{
+    font-family:Georgia,serif;letter-spacing:10px;text-indent:10px;font-weight:700;
+    font-size:clamp(15px,3vw,26px);color:rgba(243,217,126,.18);margin-top:2px;
   }
-  .seat .nm{font-weight:900;font-size:15px;line-height:1.15}
-  .seat .st{font-size:11px;color:var(--gold2);font-weight:700}
-  .countBadge{
-    position:absolute;top:-9px;right:-17px;background:var(--red);color:#fff;font-weight:900;font-size:13px;
-    min-width:27px;height:27px;border-radius:999px;display:grid;place-items:center;padding:0 6px;
-    border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);
-  }
-  .backs{display:flex;justify-content:center;margin-top:6px;min-height:30px}
-  .back{
-    width:21px;height:30px;border-radius:4px;margin-left:-9px;border:1.5px solid #f3e9c8;
-    background:repeating-linear-gradient(45deg,#8c1f2f 0 4px,#b02a3e 4px 8px);
-    box-shadow:0 2px 5px rgba(0,0,0,.4);
-  }
-  .back:first-child{margin-left:0}
-  .safeBadge{display:inline-block;margin-top:5px;background:#2f9e5f;color:#fff;font-weight:900;font-size:11px;
-    padding:3px 10px;border-radius:999px;letter-spacing:.6px}
-  .bubble{
-    position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:6;width:max-content;max-width:190px;
-    background:#fff;color:#17210f;font-weight:800;font-size:13px;line-height:1.25;
-    padding:8px 11px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.4);
-  }
-  .bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
-    border:7px solid transparent;border-top-color:#fff;border-bottom:0}
-  .bubble.below{bottom:auto;top:calc(100% + 8px)}
-  .bubble.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
 
-  /* trick cards */
-  .trickCard{position:absolute;z-index:4;transform:translate(-50%,-50%)}
+  /* ---------- seats ---------- */
+  .seat{
+    position:absolute;transform:translate(-50%,-50%);z-index:4;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    transition:opacity .3s;
+  }
+  .avatarWrap{position:relative;width:64px;height:64px}
+  .miniBack{
+    position:absolute;left:50%;top:50%;width:34px;height:48px;border-radius:5px;
+    border:1.5px solid #e8d9a8;transform-origin:50% 90%;
+    background:
+      radial-gradient(circle at 50% 50%,rgba(212,175,55,.55) 0 18%,transparent 19%),
+      repeating-linear-gradient(45deg,#5e1220 0 5px,#7d1a2c 5px 10px);
+    box-shadow:0 4px 10px rgba(0,0,0,.5);
+  }
+  .avatar{
+    position:absolute;inset:6px;border-radius:50%;display:grid;place-items:center;
+    font-family:Georgia,serif;font-weight:700;font-size:24px;color:#fff8e7;
+    border:2.5px solid var(--gold);
+    box-shadow:0 0 0 3px rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.55),inset 0 2px 6px rgba(255,255,255,.35);
+    transition:box-shadow .25s;
+  }
+  .av-ustad{background:radial-gradient(circle at 32% 28%,#e0a458,#9c5a1e 70%)}
+  .av-chacha{background:radial-gradient(circle at 32% 28%,#7fb069,#3d6b35 70%)}
+  .av-bhaijan{background:radial-gradient(circle at 32% 28%,#c95d63,#7d2430 70%)}
+  .av-don{background:radial-gradient(circle at 32% 28%,#5d7fa8,#2c425f 70%)}
+  .seat.turn .avatar{
+    animation:turnGlow 1.1s ease-in-out infinite;
+    border-color:var(--gold2);
+  }
+  @keyframes turnGlow{
+    0%,100%{box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 14px 3px rgba(212,175,55,.55),0 10px 22px rgba(0,0,0,.55)}
+    50%{box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 30px 9px rgba(212,175,55,.85),0 10px 22px rgba(0,0,0,.55)}
+  }
+  .countBadge{
+    position:absolute;top:-4px;right:-8px;z-index:2;min-width:26px;height:26px;padding:0 6px;
+    border-radius:999px;display:grid;place-items:center;
+    background:linear-gradient(180deg,#e0455a,#a31f33);color:#fff;
+    font-weight:900;font-size:13px;border:2px solid #fff3cf;
+    box-shadow:0 4px 10px rgba(0,0,0,.5);
+  }
+  .namePill{
+    background:rgba(5,14,9,.78);border:1px solid rgba(212,175,55,.45);color:var(--cream);
+    font-weight:800;font-size:13px;letter-spacing:.4px;padding:3px 13px;border-radius:999px;
+    box-shadow:0 6px 14px rgba(0,0,0,.45);white-space:nowrap;
+  }
+  .seat.turn .namePill{border-color:var(--gold2);color:var(--gold2)}
+  .safePill{
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1e00;
+    font-weight:900;font-size:11px;letter-spacing:1.5px;padding:3px 12px;border-radius:999px;
+    box-shadow:0 6px 16px rgba(212,175,55,.45);
+  }
+  .seat.safeSeat{opacity:.82}
+  .seat.safeSeat .avatar{border-color:#8fd6a4;filter:saturate(.7)}
+
+  /* ---------- cards ---------- */
   .pcard{
-    background:linear-gradient(180deg,#ffffff,#f4ecd8);color:#1a1a1a;border-radius:9px;
-    border:1px solid #cbbf9e;box-shadow:0 6px 14px rgba(0,0,0,.45);position:relative;flex:none;
-    font-weight:900;user-select:none;-webkit-user-select:none;
+    position:relative;flex:none;border-radius:9px;user-select:none;-webkit-user-select:none;
+    background:linear-gradient(165deg,#ffffff 0%,#fdf6e3 55%,#f3e8cb 100%);
+    border:1px solid #c9b47e;color:#23272e;
+    box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 3px #fffdf4,inset 0 0 0 4px rgba(201,180,126,.55);
+    font-weight:900;
   }
   .pcard.red{color:var(--red)}
-  .pcard .corner{position:absolute;top:4px;left:6px;font-size:15px;line-height:1;text-align:center}
-  .pcard .corner small{display:block;font-size:13px}
-  .pcard .corner.br{top:auto;left:auto;bottom:4px;right:6px;transform:rotate(180deg)}
-  .pcard .big{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
-  .trickCard .pcard{width:58px;height:82px}
-  .trickCard .who{
-    position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;
-    font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);
+  .pcard .corner{position:absolute;top:5px;left:6px;font-size:16px;line-height:1;text-align:center;font-family:Georgia,serif}
+  .pcard .corner small{display:block;font-size:13px;margin-top:1px}
+  .pcard .corner.br{top:auto;left:auto;bottom:5px;right:6px;transform:rotate(180deg)}
+  .pcard .pip{position:absolute;transform:translate(-50%,-50%);font-size:19px;line-height:1}
+  .pcard .pip.flip{transform:translate(-50%,-50%) rotate(180deg)}
+  .pcard .aceSuit{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:52px;line-height:1;
+    text-shadow:0 2px 0 rgba(212,175,55,.5);
   }
-  @media (max-width:640px){.trickCard .pcard{width:50px;height:71px}.pcard .big{font-size:28px}}
+  .pcard .aceRing{
+    position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border:1.5px solid rgba(212,175,55,.65);border-radius:50%;
+  }
+  .pcard .faceFrame{
+    position:absolute;inset:13% 17%;border:1.5px solid rgba(212,175,55,.8);border-radius:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    background:
+      repeating-linear-gradient(45deg,rgba(212,175,55,.10) 0 5px,transparent 5px 10px),
+      linear-gradient(180deg,rgba(255,248,231,.6),rgba(243,232,203,.35));
+  }
+  .pcard .faceFrame .crown{font-size:17px;line-height:1;color:var(--gold3)}
+  .pcard.red .faceFrame .crown{color:#b08d26}
+  .pcard .faceFrame .letter{font-family:Georgia,serif;font-size:34px;line-height:1.05}
+  .pcard .faceFrame .fsuit{font-size:16px;line-height:1}
 
+  .trickCard{position:absolute;z-index:5;transform:translate(-50%,-50%)}
+  .trickCard .pcard{width:64px;height:90px}
+  .trickCard.landed .pcard{animation:landPop .24s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes landPop{0%{transform:scale(1.15) rotate(var(--rot,0deg))}100%{transform:scale(1) rotate(var(--rot,0deg))}}
+
+  /* ---------- banner ---------- */
   .banner{
     position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-3deg);z-index:8;
-    text-align:center;pointer-events:none;width:94%;
+    text-align:center;pointer-events:none;width:96%;
   }
   .banner .big{
-    font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(30px,6.5vw,52px);line-height:1;
-    color:#fff;-webkit-text-stroke:2px #7a1010;text-shadow:0 4px 0 #7a1010,0 12px 30px rgba(0,0,0,.6);
-    animation:pop .22s cubic-bezier(.2,1.6,.4,1);
+    font-family:Georgia,serif;font-weight:900;letter-spacing:2px;
+    font-size:clamp(38px,8vw,68px);line-height:1;
+    background:linear-gradient(180deg,#fff3cf,#f3d97e 45%,#d4af37 70%,#8a6d1c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(60,40,0,.85)) drop-shadow(0 14px 30px rgba(0,0,0,.65));
+    animation:pop .24s cubic-bezier(.2,1.6,.4,1);
   }
-  .banner.saaf .big{-webkit-text-stroke:2px #0c4d26;text-shadow:0 4px 0 #0c4d26,0 12px 30px rgba(0,0,0,.6)}
+  .banner.saaf .big{
+    background:linear-gradient(180deg,#eafff0,#9fe8b8 50%,#3fae6a 78%,#1d6b3e);
+    -webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 3px 0 rgba(6,40,20,.9)) drop-shadow(0 14px 30px rgba(0,0,0,.65));
+  }
   .banner .sub{
-    display:inline-block;margin-top:8px;background:rgba(0,0,0,.72);color:var(--gold2);
-    font-weight:800;font-size:15px;padding:6px 16px;border-radius:999px;
+    display:inline-block;margin-top:10px;background:rgba(5,12,8,.82);color:var(--gold2);
+    border:1px solid rgba(212,175,55,.5);
+    font-weight:800;font-size:14.5px;padding:6px 18px;border-radius:999px;
+    box-shadow:0 10px 24px rgba(0,0,0,.5);
   }
   @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 
-  /* turn bar + hand */
-  .turnBar{
-    margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:11px 16px;font-size:16px;font-weight:800;text-align:center;min-height:48px;
-    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  /* ---------- turn pill + hand ---------- */
+  #turnRow{position:relative;z-index:6;display:flex;justify-content:center;padding:8px 12px 0;min-height:42px}
+  #turnPill{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:999px;
+    font-weight:800;font-size:14.5px;color:var(--ink);text-align:center;
+    transition:border-color .2s,box-shadow .2s,color .2s;
   }
-  .turnBar.you{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 18px rgba(232,185,62,.25)}
-  .handZone{margin-top:6px;padding:14px 4px 4px}
-  .handLbl{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:8px}
-  .hand{display:flex;justify-content:center;align-items:flex-end;min-height:104px;padding-top:16px}
-  .hand .pcard{width:70px;height:100px;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s;will-change:transform}
-  .hand .pcard .big{font-size:38px}
-  .hand .pcard.legal{cursor:pointer;transform:translateY(-14px);box-shadow:0 0 0 2px var(--gold),0 14px 22px rgba(0,0,0,.5)}
-  .hand .pcard.legal:hover,.hand .pcard.legal:active{transform:translateY(-24px)}
-  .hand .pcard.illegal{filter:brightness(.55) saturate(.5)}
-  .hand .pcard.idle{filter:brightness(.88)}
-  .emptyHand{text-align:center;color:var(--muted);font-weight:700;padding:26px 10px}
+  #turnPill.you{border-color:var(--gold2);color:var(--gold2);box-shadow:0 0 22px rgba(212,175,55,.35),0 8px 20px rgba(0,0,0,.4)}
+  #handZone{position:relative;z-index:6;padding:2px 6px 10px}
+  #hand{display:flex;justify-content:center;align-items:flex-end;min-height:112px;padding-top:18px}
+  #hand .pcard{
+    width:80px;height:114px;transform-origin:50% 130%;
+    transform:rotate(var(--rot,0deg)) translateY(var(--lift,0px));
+    transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s;
+    will-change:transform;
+  }
+  #hand .pcard .corner{font-size:18px}
+  #hand .pcard .corner small{font-size:15px}
+  #hand .pcard .pip{font-size:22px}
+  #hand .pcard .aceSuit{font-size:60px}
+  #hand .pcard{pointer-events:none}
+  #hand .pcard.legal{
+    cursor:pointer;--lift:-17px;pointer-events:auto;
+    box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(212,175,55,.55),0 18px 28px rgba(0,0,0,.55),
+      inset 0 0 0 3px #fffdf4,inset 0 0 0 4px rgba(201,180,126,.55);
+  }
+  #hand .pcard.legal:hover,#hand .pcard.legal:active{--lift:-30px}
+  #hand .pcard.illegal{filter:brightness(.52) saturate(.45)}
+  #hand .pcard.idle{filter:brightness(.9)}
+  #hand .pcard.dealIn,#hand .pcard.justAdded{animation:dealIn .42s cubic-bezier(.22,1,.36,1) both}
+  @keyframes dealIn{from{opacity:0;translate:0 30px}to{opacity:1;translate:0 0}}
+  .emptyHand{
+    align-self:center;color:var(--muted);font-weight:700;font-size:20px;letter-spacing:8px;
+    padding:14px 30px 14px 38px;border-radius:999px;min-width:190px;text-align:center;
+  }
+  #meChip{
+    position:absolute;left:12px;bottom:10px;z-index:7;
+    display:none;align-items:center;gap:8px;padding:5px 16px;border-radius:999px;
+    font-weight:900;font-size:13px;letter-spacing:1px;color:var(--cream);pointer-events:none;
+  }
+  #meChip .dot{width:9px;height:9px;border-radius:50%;background:#5d6a5c}
+  #meChip.you{border-color:var(--gold2);color:var(--gold2)}
+  #meChip.you .dot{background:var(--gold);box-shadow:0 0 10px var(--gold)}
 
-  /* ---------- side panels ---------- */
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-  .panel h2{margin:0 0 10px;font-size:16px;color:var(--cream)}
-  .panel h2 .gold{color:var(--gold)}
-  .brainBot{border-top:1px solid var(--line);padding:10px 0}
-  .brainBot:first-of-type{border-top:0;padding-top:2px}
-  .brainBot .bh{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:14px}
-  .brainBot .bh span{color:var(--gold2);font-size:12px;font-weight:700}
-  .brainBot ul{margin:6px 0 0;padding-left:17px;color:var(--muted);font-size:13px;line-height:1.55}
-  .brainBot ul b{color:var(--ink)}
-  .note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:10px 0 0}
-  .log{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
-  .log div{font-size:13.5px;line-height:1.4;background:#101a13;border:1px solid #223528;border-radius:9px;padding:6px 10px}
-  .log div.hot{border-color:#8c3a2a;background:#2a1712;color:#ffd9c9;font-weight:700}
-  .log div.good{border-color:#2f6b45;background:#12271a;color:#c9f2d6;font-weight:700}
-  .log div.sys{color:var(--gold2);font-weight:700}
+  /* ---------- flying cards ---------- */
+  #flyLayer{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:visible}
+  .flyCard{position:absolute;z-index:15;will-change:transform,opacity}
+  .flyCard .pcard{width:64px;height:90px}
+  .flyBack{
+    position:absolute;width:36px;height:50px;border-radius:6px;border:1.5px solid #e8d9a8;
+    background:
+      radial-gradient(circle at 50% 50%,rgba(212,175,55,.6) 0 20%,transparent 21%),
+      repeating-linear-gradient(45deg,#5e1220 0 5px,#7d1a2c 5px 10px);
+    box-shadow:0 6px 14px rgba(0,0,0,.5);will-change:transform,opacity;
+  }
 
   /* ---------- overlays ---------- */
   .overlay{
     position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;
-    background:rgba(5,10,7,.82);backdrop-filter:blur(3px);
+    background:rgba(3,8,5,.78);backdrop-filter:blur(5px);
   }
   .overlay.show{display:grid}
+  .countWrap{position:relative;text-align:center}
+  .countRing{
+    width:min(64vw,300px);height:min(64vw,300px);margin:0 auto;border-radius:50%;
+    border:2px solid rgba(212,175,55,.55);
+    box-shadow:0 0 0 10px rgba(212,175,55,.08),0 0 70px rgba(212,175,55,.35),inset 0 0 60px rgba(0,0,0,.6);
+    display:grid;place-items:center;
+    background:radial-gradient(circle,#173d28 0%,#0a1f13 75%);
+  }
   .countNum{
-    font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(110px,30vw,220px);line-height:1;color:var(--gold);
-    text-shadow:0 6px 0 #7a5a00,0 24px 60px rgba(0,0,0,.7);text-align:center;
+    font-family:Georgia,serif;font-weight:900;font-size:clamp(110px,32vw,180px);line-height:1;
+    background:linear-gradient(180deg,#fff3cf,#f3d97e 50%,#b08d26);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));
   }
   .countNum.tick{animation:countPop .9s ease-out}
-  @keyframes countPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:.85}}
-  .countTxt{text-align:center;font-weight:900;font-size:19px;color:var(--cream);margin-top:6px}
+  @keyframes countPop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:.9}}
+  .countTxt{margin-top:18px;font-weight:800;letter-spacing:2px;font-size:14px;color:var(--gold2);text-transform:uppercase}
   .modal{
-    background:var(--panel);border:2px solid var(--gold);border-radius:22px;max-width:520px;width:100%;
-    padding:26px 24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.65);
-    max-height:88vh;overflow:auto;
+    position:relative;max-width:480px;width:100%;text-align:center;
+    padding:34px 28px 30px;border-radius:26px;max-height:88dvh;overflow:auto;
+    background:linear-gradient(170deg,#17301f,#0a1a10 70%);
+    border:1.5px solid rgba(212,175,55,.65);
+    box-shadow:0 40px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,243,207,.25);
   }
-  .modal .emoji{font-size:64px;line-height:1.1}
-  .modal h2{margin:8px 0 6px;font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(24px,6vw,36px);color:var(--cream)}
-  .modal p{color:var(--muted);line-height:1.6;font-size:15.5px;margin:8px 0}
-  .modal .meme{color:var(--gold2);font-weight:900;font-size:18px}
-  .modal .startBtn{margin-top:14px}
+  .modal .crown{font-size:72px;line-height:1.05;filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+  .modal h2{
+    margin:10px 0 4px;font-family:Georgia,serif;font-size:clamp(25px,6vw,38px);letter-spacing:.5px;
+    background:linear-gradient(180deg,#fff3cf,#f3d97e 55%,#b08d26);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .modal .meme{color:var(--gold2);font-weight:800;font-size:17px;margin:8px 0 2px}
+  .modal p{color:var(--muted);line-height:1.6;font-size:15px;margin:8px 0}
+  .modal #againBtn{
+    margin-top:18px;border:1px solid #f3d97e;border-radius:999px;padding:14px 38px;
+    font-weight:900;font-size:16px;letter-spacing:.5px;color:#2a1e00;
+    background:linear-gradient(180deg,#f9ecc0,#d4af37 60%,#b08d26);
+    box-shadow:0 4px 0 #6e5510,0 14px 30px rgba(0,0,0,.55);
+  }
+  .modal #againBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e5510}
   .rulesModal{text-align:left}
   .rulesModal h2{text-align:center}
-  .rulesModal ol{color:var(--ink);line-height:1.65;font-size:15px;padding-left:22px;margin:10px 0}
-  .rulesModal li{margin-bottom:7px}
-  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
-  @media (max-width:640px){
-    .wrap{padding:10px 10px 22px}
-    .title p{display:none}
-    .score{min-width:66px;padding:4px 8px}
-    .score b{font-size:16px}
-    .controls{padding:8px;gap:7px;margin-top:10px}
-    .startBtn{padding:9px 20px;font-size:15px}
-    .tog{padding:6px 10px;font-size:12px;min-height:36px}
-    .layout{margin-top:10px}
-    .table{height:388px}
-    .turnBar{font-size:14px;padding:8px 10px;min-height:42px;margin-top:9px}
-    .hand{min-height:94px;padding-top:12px}
-    .seat{width:126px;padding:6px 6px 8px}
-    .avatar{width:36px;height:36px;font-size:16px}
-    .seat .nm{font-size:13px}
-    .seat .st{font-size:10px}
-    .back{width:16px;height:23px;margin-left:-7px}
-    .bubble{max-width:150px;font-size:12px}
+  .rulesModal ol{color:var(--ink);line-height:1.65;font-size:15px;padding-left:22px;margin:14px 0}
+  .rulesModal li{margin-bottom:8px}
+  .rulesModal b{color:var(--gold2)}
+  .rulesModal .closeRow{text-align:center}
+
+  @media (max-width:680px){
+    #topbar{padding:8px 10px 2px;gap:7px}
+    .brand{letter-spacing:2px}
+    #scoreChip{display:none}
+    .seg button{width:34px;height:32px}
+    #startBtn{padding:0 18px;height:38px;font-size:14px}
+    .iconBtn{width:38px;height:38px}
+    #tableWrap{padding:4px 6px 0}
+    #table{inset:2px 2px 0;padding:10px;border-radius:46%/42%}
+    #felt{border-radius:46%/42%}
+    .avatarWrap{width:54px;height:54px}
+    .avatar{font-size:20px;inset:5px}
+    .miniBack{width:28px;height:40px}
+    .namePill{font-size:12px;padding:2px 10px}
+    .countBadge{min-width:23px;height:23px;font-size:12px;top:-3px;right:-6px}
+    .trickCard .pcard,.flyCard .pcard{width:54px;height:76px}
+    .pcard .corner{font-size:14px;top:4px;left:5px}
+    .pcard .corner small{font-size:11px}
+    .pcard .pip{font-size:16px}
+    .pcard .aceSuit{font-size:44px}
+    .pcard .faceFrame .letter{font-size:28px}
+    .pcard .faceFrame .crown{font-size:14px}
+    #turnRow{padding-top:6px;min-height:38px}
+    #turnPill{font-size:13.5px;padding:7px 16px}
+    #hand{min-height:90px;padding-top:14px}
+    #handZone{padding-bottom:8px}
   }
-  .bubble.bLeft{left:-4px;transform:none}
-  .bubble.bLeft::after{left:34px}
-  .bubble.bRight{left:auto;right:-4px;transform:none}
-  .bubble.bRight::after{left:auto;right:34px;transform:none}
-  /* flying cards layer (above table, below overlays) */
-  #flyLayer{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:visible}
-  .flyCard{position:absolute;z-index:9;will-change:transform,opacity}
-  .flyCard .pcard{width:58px;height:82px}
-  @media (max-width:640px){.flyCard .pcard{width:50px;height:71px}}
-  .flyBack{position:absolute;width:30px;height:42px;border-radius:5px;border:1.5px solid #f3e9c8;
-    background:repeating-linear-gradient(45deg,#8c1f2f 0 4px,#b02a3e 4px 8px);
-    box-shadow:0 4px 10px rgba(0,0,0,.45);will-change:transform,opacity}
-  .trickCard.landed .pcard{animation:landPop .24s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes landPop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
-  .hand .pcard.dealIn{animation:dealIn .4s cubic-bezier(.22,1,.36,1) both}
-  @keyframes dealIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
-  .hand .pcard.justAdded{animation:dealIn .38s cubic-bezier(.22,1,.36,1) both}
   @media (prefers-reduced-motion:reduce){
-    .banner .big,.countNum.tick,.seat.turn,.trickCard.landed .pcard,.hand .pcard.dealIn,.hand .pcard.justAdded{animation:none}
-    .hand .pcard{transition:none}
+    .banner .big,.countNum.tick,.seat.turn .avatar,.trickCard.landed .pcard,
+    #hand .pcard.dealIn,#hand .pcard.justAdded{animation:none}
+    #hand .pcard{transition:none}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="title">
-      <h1>BHABHI <span class="gold">THULLA</span> ♠</h1>
-      <p>Self-play se trained AI bots ke khilaf khelo. Bots cards yaad rakhte hain, void pakarte hain, aur tumhein phansane ki chaal chalte hain.</p>
-    </div>
-    <div class="scoreboard" aria-label="Scoreboard">
-      <div class="score"><b id="scGames">0</b><span>Games</span></div>
-      <div class="score"><b id="scSafe">0</b><span>Tum Safe</span></div>
-      <div class="score"><b id="scBhabhi">0</b><span>Tum Bhabhi</span></div>
-    </div>
-  </header>
-
-  <div class="controls">
-    <span class="lbl">Players:</span>
-    <div class="seg" role="group" aria-label="Players ki tadaad">
+<div id="stage">
+  <header id="topbar">
+    <div class="brand">BHABHI THULLA <span class="sp">♠</span></div>
+    <span class="spacer"></span>
+    <div id="scoreChip" class="glass" title="Tum safe / Tum bhabhi">🏆 <span id="scSafe">0</span><span class="sep">·</span>👑 <span id="scBhabhi">0</span></div>
+    <div class="seg glass" role="group" aria-label="Players">
       <button type="button" data-players="3" aria-pressed="false">3</button>
       <button type="button" data-players="4" aria-pressed="true">4</button>
       <button type="button" data-players="5" aria-pressed="false">5</button>
     </div>
-    <button type="button" class="startBtn" id="startBtn">▶ Game Start</button>
-    <span class="spacer"></span>
-    <button type="button" class="tog" id="soundTog" aria-pressed="true">🔊 Sound</button>
-    <button type="button" class="tog" id="voiceTog" aria-pressed="true">🗣️ Voices</button>
-    <button type="button" class="tog" id="brainTog" aria-pressed="true">🧠 AI Brain</button>
-    <button type="button" class="tog" id="rulesBtn" aria-pressed="false">📜 Rules</button>
-  </div>
+    <button type="button" id="startBtn">▶ Start</button>
+    <button type="button" class="iconBtn glass" id="soundTog" aria-pressed="true" aria-label="Sound" title="Sound">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+    <button type="button" class="iconBtn glass" id="voiceTog" aria-pressed="true" aria-label="Voices" title="Voices">
+      <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    </button>
+    <button type="button" class="iconBtn glass" id="rulesBtn" aria-label="Rules" title="Rules">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
 
-  <div class="layout">
-    <section class="tableZone">
-      <div class="table" id="table">
+  <div id="tableWrap">
+    <div id="table">
+      <div id="felt">
+        <div id="emblem"><div class="suit">♠</div><div class="word">THULLA</div></div>
         <div id="seats"></div>
         <div id="trickLayer"></div>
         <div id="bannerLayer"></div>
       </div>
-      <div id="flyLayer"></div>
-      <div class="turnBar" id="turnBar">Players chuno aur <b>&nbsp;Game Start&nbsp;</b> dabao — 5 second countdown ke baad cards bant jayenge.</div>
-      <div class="handZone">
-        <div class="handLbl" id="handLbl">Tumhare cards</div>
-        <div class="hand" id="hand"><div class="emptyHand">Game start karo, tumhare cards yahan aayenge 🂡</div></div>
-      </div>
-    </section>
-
-    <aside>
-      <div class="panel" id="brainPanel">
-        <h2>🧠 <span class="gold">AI Brain</span> — bots kya yaad rakh rahe hain</h2>
-        <div id="brainBody"><p class="note">Game start hote hi har bot ki memory yahan live dikhe gi: discard hue cards, kis ke paas kaunsi suit nahi (void), uthaye hue cards, aur badle wala target.</p></div>
-        <p class="note">Note: bots tumhara haath <b>nahi</b> dekh sakte — sirf table par aayi hui public information yaad rakhte hain, bilkul asli khiladi ki tarah. In ke weights 48 generations ki self-play training se seekhe gaye hain.</p>
-      </div>
-      <div class="panel">
-        <h2>📋 Game Log</h2>
-        <div class="log" id="log"><div class="sys">Table tayyar hai. Game Start dabao!</div></div>
-      </div>
-    </aside>
+    </div>
   </div>
 
-  <footer>Ye poora game aik hi HTML file me hai — GitHub repo connect karne par isi file ko GitHub Pages par daal kar share wala link ban jayega.</footer>
+  <div id="turnRow"><div id="turnPill" class="glass">Players chuno, Start dabao ♠</div></div>
+
+  <div id="handZone">
+    <div id="hand"><div class="emptyHand glass">🂡🂡🂡</div></div>
+    <div id="meChip" class="glass"><span class="dot"></span><span id="meChipTxt">TUM</span></div>
+  </div>
+
+  <div id="flyLayer"></div>
 </div>
 
 <div class="overlay" id="countOverlay" aria-hidden="true">
-  <div>
-    <div class="countNum" id="countNum">5</div>
-    <div class="countTxt">Cards bant rahe hain… tayyar ho jao!</div>
+  <div class="countWrap">
+    <div class="countRing"><div class="countNum" id="countNum">5</div></div>
+    <div class="countTxt">Cards bant rahe hain</div>
   </div>
 </div>
 
 <div class="overlay" id="endOverlay">
   <div class="modal">
-    <div class="emoji" id="endEmoji">👑</div>
+    <div class="crown" id="endEmoji">👑</div>
     <h2 id="endTitle">Bhabhi ban gaye!</h2>
     <p class="meme" id="endMeme"></p>
     <p id="endDetail"></p>
-    <button type="button" class="startBtn" id="againBtn">↻ Phir Khelo</button>
+    <button type="button" id="againBtn">↻ Phir Khelo</button>
   </div>
 </div>
 
 <div class="overlay" id="rulesOverlay">
   <div class="modal rulesModal">
-    <h2>📜 Rules — Bhabhi Thulla</h2>
+    <h2>♠ Rules</h2>
     <ol>
-      <li>Saaray 52 cards sab players me bant jate hain.</li>
-      <li>Jis ke paas <b>Hukum ka Ikka (A♠)</b> ho, wo pehle wahi card phenkta hai.</li>
-      <li><b>Pehli chaal</b> ke saaray cards discard ho jate hain — koi nahi uthata. Phir A♠ wala dobara lead karta hai.</li>
-      <li>Us ke baad jo suit lead ho, sab ko <b>wahi suit follow</b> karna hai agar wo suit haath me hai.</li>
-      <li>Agar wo suit nahi hai to koi aur suit phenko — ye hai <b>THULLA!</b> Chaal wahin ruk jati hai, aur jis ne lead suit ka <b>sab se bara card</b> phenka tha, wo saaray cards <b>utha leta hai</b> aur agli lead bhi usi ki.</li>
-      <li>Agar sab follow kar lein to chaal <b>SAAF</b> — cards discard, sab se bare card wala agli lead karta hai.</li>
-      <li>Haath khaali = <b>SAFE</b> 🎉 Aakhir me jis ke paas cards reh jayen, wahi <b>BHABHI</b> 👑</li>
+      <li>Saaray 52 cards bant jate hain. <b>Hukum ka Ikka (A♠)</b> wala pehle wahi phenkta hai.</li>
+      <li><b>Pehli chaal</b> ke cards discard — phir A♠ wala dobara lead karta hai.</li>
+      <li>Jo suit lead ho, wahi <b>follow</b> karo agar haath me hai.</li>
+      <li>Suit na ho to koi aur phenko = <b>THULLA!</b> Lead suit ka sab se bara card wala saaray cards <b>utha leta hai</b> aur lead bhi usi ki.</li>
+      <li>Sab follow kar lein to <b>SAAF</b> — cards discard, bara card wala lead karega.</li>
+      <li>Haath khaali = <b>SAFE</b> 🎉 Aakhir me cards wala = <b>BHABHI</b> 👑</li>
     </ol>
-    <p><b>Chaalaki:</b> yaad rakho kis ne kis suit par thulla diya tha (us ke paas wo suit nahi hai). Chota card lead kar ke beech wale ko phansao — bots bilkul yahi karte hain, tum par bhi!</p>
-    <div style="text-align:center"><button type="button" class="startBtn" id="rulesClose">Samajh Gaya 👍</button></div>
+    <p>Chaalaki: yaad rakho kis ne kis suit par thulla diya — us ke paas wo suit nahi. Chota lead kar ke beech wale ko phansao. Bots bilkul yahi karte hain!</p>
+    <div class="closeRow"><button type="button" id="againBtn2" class="glass" style="border-radius:999px;padding:12px 32px;font-weight:900;color:var(--gold2);border:1px solid rgba(212,175,55,.6);background:rgba(212,175,55,.12)">Samajh Gaya</button></div>
   </div>
 </div>
 
@@ -963,43 +1059,41 @@ var PERSONALITY_KEYS = ['ustad','chacha','bhaijan','don'];
 var SUIT_SYMBOL = Engine.SUIT_SYMBOL, SUIT_NAME = Engine.SUIT_NAME;
 
 var $ = function(id){ return document.getElementById(id); };
-var tableEl=$('table'), seatsEl=$('seats'), trickEl=$('trickLayer'), bannerEl=$('bannerLayer');
-var turnBar=$('turnBar'), handEl=$('hand'), handLbl=$('handLbl'), logEl=$('log');
-var brainPanel=$('brainPanel'), brainBody=$('brainBody');
+var stageEl=$('stage'), feltEl=$('felt'), seatsEl=$('seats'), trickEl=$('trickLayer'), bannerEl=$('bannerLayer');
+var turnPill=$('turnPill'), handEl=$('hand'), meChip=$('meChip'), meChipTxt=$('meChipTxt');
 
 var playerCount = 4;
-var soundOn = true, voicesOn = true, brainOn = true;
-var state = null;              // engine state
-var memories = {};             // botId -> memory
-var gen = 0;                   // generation token: restart cancels old loops
-var busy = false;              // resolution pause / countdown lock
-var displayTrick = null;       // snapshot of completed trick during pause
-var banner = null;             // {kind:'thulla'|'saaf', title, sub}
-var bubble = null;             // {pid, text, until}
+var soundOn = true, voicesOn = true;
+var state = null;
+var memories = {};
+var gen = 0;
+var busy = false;
+var displayTrick = null;
+var banner = null;
 var gameOverShown = false;
-var pendingPickup = null;      // picker count/hand update cards pohonchne par hoga
+var pendingPickup = null;
 var justLanded = -1;
 var justAddedIds = {};
 var activeAnims = [];
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dur(ms){ return RM ? 1 : ms; }
-var score = { games:0, safe:0, bhabhi:0 };
+var score = { safe:0, bhabhi:0 };
 var audioCtx = null;
 var lastSpeakAt = 0;
 
-/* ---------------- seat positions (% of table) ---------------- */
+/* ---------------- positions ---------------- */
 function seatPositions(n){
-  if(n===3) return [null,{x:20,y:34},{x:80,y:34}];
-  if(n===4) return [null,{x:18,y:44},{x:50,y:15},{x:82,y:44}];
-  return [null,{x:19,y:52},{x:30,y:16},{x:70,y:16},{x:81,y:52}];
+  if(n===3) return [null,{x:19,y:36},{x:81,y:36}];
+  if(n===4) return [null,{x:15,y:48},{x:50,y:17},{x:85,y:48}];
+  return [null,{x:16,y:54},{x:29,y:18},{x:71,y:18},{x:84,y:54}];
 }
 function trickOffset(pid){
-  if(pid===0) return {x:0,y:86};
+  if(pid===0) return {x:0,y:78};
   var pos = seatPositions(state.players.length)[pid];
-  return { x:(pos.x-50)*1.9, y:(pos.y-50)*1.55 };
+  return { x:(pos.x-50)*1.75, y:(pos.y-50)*1.45 };
 }
 
-/* ---------------- audio (WebAudio, no files) ---------------- */
+/* ---------------- audio ---------------- */
 function ensureAudio(){
   if(!audioCtx){
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -1007,15 +1101,15 @@ function ensureAudio(){
   }
   if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
 }
-function tone(freq,dur,type,vol,when){
+function tone(freq,d,type,vol,when){
   if(!soundOn || !audioCtx) return;
   var t = audioCtx.currentTime + (when||0);
   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = type||'sine'; o.frequency.setValueAtTime(freq,t);
   g.gain.setValueAtTime(vol||0.16,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.gain.exponentialRampToValueAtTime(0.001,t+d);
   o.connect(g); g.connect(audioCtx.destination);
-  o.start(t); o.stop(t+dur+0.02);
+  o.start(t); o.stop(t+d+0.02);
 }
 function sndSnap(){ tone(900,0.07,'triangle',0.10); tone(1500,0.05,'square',0.04); }
 function sndBeep(final){ tone(final?1046:659, final?0.35:0.16,'sine',0.18); }
@@ -1024,12 +1118,11 @@ function sndSaaf(){ tone(784,0.14,'sine',0.14); tone(1046,0.2,'sine',0.14,0.1); 
 function sndSafe(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.2,'triangle',0.15,i*0.1); }); }
 function sndBhabhi(){ [392,392,392,523,440,392].forEach(function(f,i){ tone(f,0.26,'square',0.09,i*0.19); }); }
 
-/* ---------------- meme voices (speechSynthesis) ---------------- */
+/* ---------------- meme voices (audio only) ---------------- */
 var LINES = {
   start:["Chalo bhai, cards bant gaye! Dekhte hain bhabhi kaun banta hai!","Aaj to phansaoon ga sab ko!","Bismillah karo, thulla shuru!"],
   thullaTaunt:["Thulla! Phans gaya!","Thulla de diya! Uthao uthao, saaray uthao!","Ye lo thulla! Ab uthao!","Phansa diya! Mazaa aa gaya!"],
   thullaVictim:["Oye! Mujhe phansa diya?","Ye kya kiya! Saaray cards mere sar!","Badla loon ga, yaad rakhna!","Aray yaar, phir main hi?"],
-  humanThulla:["Oye hoye, tum ne thulla de diya!","Wah bhai, chaalaki seekh gaye ho!"],
   safe:["Main to nikal gaya! Safe!","Haath khaali! Ab tum log laro!","Safe ho gaya bhai, chai pilao!"],
   humanSafe:["Aray, tum safe ho gaye?","Bach gaya ye to!"],
   bhabhiBot:["Bhabhi ban gaye bhai! Party kab hai?","Main bhabhi? Ye zulm hai!"],
@@ -1038,12 +1131,6 @@ var LINES = {
 };
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function speak(text, pid, force){
-  if(pid!==null && pid!==undefined && pid>0){
-    bubble = { pid:pid, text:text, until:Date.now()+2800 };
-    var g = gen;
-    setTimeout(function(){ if(g===gen && bubble && Date.now()>=bubble.until){ bubble=null; renderSeats(); } }, 2900);
-    renderSeats();
-  }
   if(!voicesOn || !('speechSynthesis' in window)) return;
   var now = Date.now();
   if(!force && now-lastSpeakAt < 2200) return;
@@ -1062,65 +1149,81 @@ function speak(text, pid, force){
     window.speechSynthesis.speak(u);
   }catch(e){}
 }
-
-/* ---------------- log ---------------- */
-function log(msg, cls){
-  var d = document.createElement('div');
-  if(cls) d.className = cls;
-  d.textContent = msg;
-  logEl.appendChild(d);
-  while(logEl.children.length>90) logEl.removeChild(logEl.firstChild);
-  logEl.scrollTop = logEl.scrollHeight;
-}
 function pname(pid){ return pid===0 ? 'Tum' : state.players[pid].name; }
-function clabel(card){ return Engine.cardLabel(card); }
+function escapeHtml(s){ return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
-/* ---------------- rendering ---------------- */
+/* ---------------- premium card face ---------------- */
+var PIPS = {
+  2:[[50,20,0],[50,80,1]],
+  3:[[50,20,0],[50,50,0],[50,80,1]],
+  4:[[32,20,0],[68,20,0],[32,80,1],[68,80,1]],
+  5:[[32,20,0],[68,20,0],[50,50,0],[32,80,1],[68,80,1]],
+  6:[[32,20,0],[68,20,0],[32,50,0],[68,50,0],[32,80,1],[68,80,1]],
+  7:[[32,20,0],[68,20,0],[50,35,0],[32,50,0],[68,50,0],[32,80,1],[68,80,1]],
+  8:[[32,20,0],[68,20,0],[50,35,0],[32,50,0],[68,50,0],[50,65,1],[32,80,1],[68,80,1]],
+  9:[[32,18,0],[68,18,0],[32,39,0],[68,39,0],[50,50,0],[32,61,1],[68,61,1],[32,82,1],[68,82,1]],
+  10:[[32,18,0],[68,18,0],[50,28,0],[32,39,0],[68,39,0],[32,61,1],[68,61,1],[50,72,1],[32,82,1],[68,82,1]]
+};
 function cardHTML(card){
-  var red = (card.suit==='H'||card.suit==='D') ? ' red' : '';
   var rank = Engine.cardLabel(card).slice(0,-1);
   var sym = SUIT_SYMBOL[card.suit];
-  return '<div class="corner">'+rank+'<small>'+sym+'</small></div>'
-       + '<div class="big">'+sym+'</div>'
-       + '<div class="corner br">'+rank+'<small>'+sym+'</small></div>';
+  var html = '<div class="corner">'+rank+'<small>'+sym+'</small></div>';
+  if(card.rank===14){
+    html += '<div class="aceRing"></div><div class="aceSuit">'+sym+'</div>';
+  } else if(card.rank>=11){
+    var crown = card.rank===13 ? '♛' : (card.rank===12 ? '♕' : '✦');
+    html += '<div class="faceFrame"><div class="crown">'+crown+'</div>'
+          + '<div class="letter">'+rank+'</div><div class="fsuit">'+sym+'</div></div>';
+  } else {
+    PIPS[card.rank].forEach(function(p){
+      html += '<span class="pip'+(p[2]?' flip':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%">'+sym+'</span>';
+    });
+  }
+  html += '<div class="corner br">'+rank+'<small>'+sym+'</small></div>';
+  return html;
 }
+function cardDiv(card, extraClass){
+  var red = (card.suit==='H'||card.suit==='D') ? ' red' : '';
+  return '<div class="pcard'+red+(extraClass?' '+extraClass:'')+'">'+cardHTML(card)+'</div>';
+}
+
+/* ---------------- rendering ---------------- */
 function renderSeats(){
   if(!state){ seatsEl.innerHTML=''; return; }
   var pos = seatPositions(state.players.length);
   var html = '';
   state.players.forEach(function(p){
     if(p.id===0) return;
-    var pers = AI.PERSONALITIES[p.personality];
-    var backs = '';
-    var showBacks = Math.min((pendingPickup && pendingPickup.picker===p.id) ? pendingPickup.countBefore : p.hand.length, 8);
-    for(var i=0;i<showBacks;i++) backs += '<span class="back"></span>';
-    var bub = (bubble && bubble.pid===p.id && Date.now()<bubble.until)
-      ? '<div class="bubble'+(pos[p.id].y<30?' below':'')+(pos[p.id].x<25?' bLeft':(pos[p.id].x>75?' bRight':''))+'">'+escapeHtml(bubble.text)+'</div>' : '';
     var dispCount = (pendingPickup && pendingPickup.picker===p.id) ? pendingPickup.countBefore : p.hand.length;
+    var isSafe = p.safe && dispCount===0;
+    var backs = '';
+    if(!isSafe && dispCount>0){
+      backs = '<span class="miniBack" style="transform:translate(-78%,-52%) rotate(-16deg)"></span>'
+            + '<span class="miniBack" style="transform:translate(-50%,-56%) rotate(0deg)"></span>'
+            + '<span class="miniBack" style="transform:translate(-22%,-52%) rotate(16deg)"></span>';
+    }
     html += '<div class="seat'+(state.turn===p.id && state.phase==='playing' && !busy?' turn':'')
-      + (p.safe && dispCount===0?' safeSeat':'')+'" data-seat="'+p.id+'" style="left:'+pos[p.id].x+'%;top:'+pos[p.id].y+'%">'
-      + bub
-      + '<div class="avatar">'+p.name.charAt(0)+'<span class="countBadge">'+dispCount+'</span></div>'
-      + '<div class="nm">'+p.name+'</div>'
-      + '<div class="st">'+pers.style+'</div>'
-      + ((p.safe && dispCount===0) ? '<span class="safeBadge">SAFE ✓</span>' : '<div class="backs">'+backs+'</div>')
+      + (isSafe?' safeSeat':'')+'" data-seat="'+p.id+'" style="left:'+pos[p.id].x+'%;top:'+pos[p.id].y+'%">'
+      + '<div class="avatarWrap">'+backs
+      +   '<div class="avatar av-'+p.personality+'">'+p.name.charAt(0)+'</div>'
+      +   (isSafe ? '' : '<span class="countBadge">'+dispCount+'</span>')
+      + '</div>'
+      + (isSafe ? '<span class="safePill">SAFE ✓</span>' : '<span class="namePill">'+p.name+'</span>')
       + '</div>';
   });
   seatsEl.innerHTML = html;
 }
-function escapeHtml(s){ return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-
 function renderTrick(){
   var trick = displayTrick || (state ? state.trick : []);
   if(!state || !trick.length){ trickEl.innerHTML=''; return; }
   var html='';
-  trick.forEach(function(t,i){
+  trick.forEach(function(t){
     var off = trickOffset(t.player);
     var rot = (t.player*7)%13-6;
-    var red = (t.card.suit==='H'||t.card.suit==='D') ? ' red' : '';
-    html += '<div class="trickCard'+(t.player===justLanded?' landed':'')+'" data-pid="'+t.player+'" style="left:calc(50% + '+off.x+'px);top:calc(50% + '+off.y+'px)">'
-      + '<div class="pcard'+red+'" style="transform:rotate('+rot+'deg)">'+cardHTML(t.card)+'</div>'
-      + '<span class="who">'+pname(t.player)+'</span></div>';
+    html += '<div class="trickCard'+(t.player===justLanded?' landed':'')+'" data-pid="'+t.player
+      + '" style="left:calc(50% + '+off.x+'px);top:calc(50% + '+off.y+'px)">'
+      + '<div class="pcard'+((t.card.suit==='H'||t.card.suit==='D')?' red':'')
+      + '" style="--rot:'+rot+'deg;transform:rotate('+rot+'deg)">'+cardHTML(t.card)+'</div></div>';
   });
   trickEl.innerHTML = html;
 }
@@ -1131,18 +1234,20 @@ function renderBanner(){
 }
 function renderHand(){
   if(!state){
-    handEl.innerHTML = '<div class="emptyHand">Game start karo, tumhare cards yahan aayenge 🂡</div>';
-    handLbl.textContent = 'Tumhare cards';
+    handEl.innerHTML = '<div class="emptyHand glass">🂡🂡🂡</div>';
+    meChip.style.display='none';
     return;
   }
   var me = state.players[0];
   var handCards = (pendingPickup && pendingPickup.picker===0) ? pendingPickup.handBefore : me.hand;
-  handLbl.textContent = 'Tumhare cards ('+handCards.length+')' + ((me.safe && !handCards.length) ? ' — SAFE ✓' : '');
+  meChip.style.display='inline-flex';
+  var myTurn = state.phase==='playing' && state.turn===0 && !busy;
+  meChip.className = 'glass' + (myTurn ? ' you' : '');
+  meChipTxt.textContent = (me.safe && !handCards.length) ? 'TUM · SAFE ✓' : 'TUM · '+handCards.length;
   if(!handCards.length){
-    handEl.innerHTML = '<div class="emptyHand">'+(state.phase==='over' && state.bhabhi!==0 ? '🎉 Tum safe nikal gaye!' : 'Haath khaali — tum SAFE ho! Bots ki larai dekho 🍿')+'</div>';
+    handEl.innerHTML = '<div class="emptyHand glass">'+(state.phase==='over' && state.bhabhi!==0 ? '🎉 SAFE' : '🍿 SAFE — bots ki larai dekho')+'</div>';
     return;
   }
-  var myTurn = state.phase==='playing' && state.turn===0 && !busy;
   var legalIds = {};
   if(myTurn) Engine.legalMoves(state,0).forEach(function(c){ legalIds[c.id]=true; });
   handEl.innerHTML = '';
@@ -1154,7 +1259,7 @@ function renderHand(){
     d.setAttribute('data-card-id', card.id);
     d.innerHTML = cardHTML(card);
     d.setAttribute('role','button');
-    d.setAttribute('aria-label', SUIT_NAME[card.suit]+' '+clabel(card));
+    d.setAttribute('aria-label', SUIT_NAME[card.suit]+' '+Engine.cardLabel(card));
     if(myTurn && legalIds[card.id]){
       (function(cid){ d.addEventListener('click',function(){ humanPlay(cid); }); })(card.id);
     }
@@ -1165,95 +1270,61 @@ function renderHand(){
 function fitHand(){
   var cards = handEl.querySelectorAll('.pcard');
   if(!cards.length) return;
-  var cw = window.innerWidth<=640 ? 56 : 70;
-  var avail = handEl.clientWidth - 8;
+  var cw = window.innerWidth<=680 ? 54 : 76;
+  var avail = handEl.clientWidth - 30;
   var n = cards.length;
-  var step = n>1 ? Math.min(cw*0.66, Math.max(16,(avail-cw)/(n-1))) : cw;
+  var step = n>1 ? Math.min(cw*0.68, Math.max(17,(avail-cw)/(n-1))) : cw;
   cards.forEach(function(c,i){
     c.style.width = cw+'px';
     c.style.height = Math.round(cw*1.43)+'px';
     c.style.marginLeft = i===0 ? '0px' : (step-cw)+'px';
     c.style.zIndex = i+1;
+    var rot = Math.max(-7, Math.min(7, (i-(n-1)/2)*1.4));
+    c.style.setProperty('--rot', rot+'deg');
   });
 }
-function renderTurnBar(){
-  turnBar.className = 'turnBar';
-  if(!state){
-    turnBar.innerHTML = 'Players chuno aur <b>&nbsp;Game Start&nbsp;</b> dabao — 5 second countdown ke baad cards bant jayenge.';
-    return;
-  }
+function renderTurn(){
+  turnPill.className = 'glass';
+  if(!state){ turnPill.textContent = 'Players chuno, Start dabao ♠'; return; }
   if(state.phase==='over'){
-    turnBar.textContent = state.bhabhi===null ? 'Game khatam — koi bhabhi nahi bana!' :
-      (state.bhabhi===0 ? '👑 Tum BHABHI ban gaye!' : '👑 '+state.players[state.bhabhi].name+' BHABHI ban gaya!');
+    turnPill.textContent = state.bhabhi===null ? '🤝 Koi bhabhi nahi!'
+      : (state.bhabhi===0 ? '👑 Tum BHABHI!' : '👑 '+state.players[state.bhabhi].name+' BHABHI!');
     return;
   }
-  if(busy){ if(banner) turnBar.textContent = banner.sub; return; }
+  if(busy){ if(banner) turnPill.textContent = banner.sub; return; }
   var me = state.players[0];
-  if(me.safe){ turnBar.textContent = '🎉 Tum SAFE ho! Ab bots aapas me phans rahe hain, dekho 🍿'; return; }
+  if(me.safe){ turnPill.textContent = '🎉 Tum SAFE — bots phans rahe hain 🍿'; return; }
   if(state.turn===0){
-    turnBar.className = 'turnBar you';
+    turnPill.className = 'glass you';
     if(state.firstTrick && state.trick.length===0)
-      turnBar.textContent = '♠ Hukum ka Ikka (A♠) tumhare paas hai — pehle wahi phenko!';
+      turnPill.textContent = '♠ Hukum ka Ikka phenko';
     else if(state.trick.length===0)
-      turnBar.textContent = '👉 Tumhari baari — lead karo! Chota card lead kar ke kisi ko phansao 😏';
+      turnPill.textContent = '👉 Tumhari baari — lead karo 😏';
     else {
       var canFollow = me.hand.some(function(c){ return c.suit===state.leadSuit; });
-      turnBar.textContent = canFollow
-        ? '👉 Tumhari baari — '+SUIT_NAME[state.leadSuit]+' '+SUIT_SYMBOL[state.leadSuit]+' follow karo (chamakta card phenko)'
-        : '👉 Tumhari baari — '+SUIT_NAME[state.leadSuit]+' nahi hai tumhare paas! Koi bhi card phenko, THULLA lage ga 😈';
+      turnPill.textContent = canFollow
+        ? '👉 '+SUIT_NAME[state.leadSuit]+' '+SUIT_SYMBOL[state.leadSuit]+' follow karo'
+        : '👉 '+SUIT_NAME[state.leadSuit]+' nahi hai — THULLA do 😈';
     }
   } else {
-    turnBar.textContent = '⏳ '+state.players[state.turn].name+' ki baari hai… soch raha hai 🧠';
+    turnPill.textContent = '⏳ '+state.players[state.turn].name+' ki baari…';
   }
 }
-function renderBrain(){
-  if(!brainOn){ brainPanel.style.display='none'; return; }
-  brainPanel.style.display='';
-  if(!state) return;
-  var html='';
-  state.players.forEach(function(p){
-    if(p.id===0) return;
-    var mem = memories[p.id];
-    if(!mem) return;
-    var pers = AI.PERSONALITIES[p.personality];
-    var discarded = Object.keys(mem.discarded).length;
-    var known = Object.keys(mem.knownInHand).length;
-    var voids = [];
-    state.players.forEach(function(q){
-      if(q.id===p.id) return;
-      var suits = Object.keys(mem.voids[q.id]||{});
-      if(suits.length) voids.push('<b>'+pname(q.id)+'</b> ke paas '+suits.map(function(s){return SUIT_NAME[s]+' '+SUIT_SYMBOL[s];}).join(', ')+' nahi');
-    });
-    var revenge = [];
-    state.players.forEach(function(q){
-      if(mem.revenge[q.id]>0) revenge.push('<b>'+pname(q.id)+'</b> ('+mem.revenge[q.id]+' dafa phasaya)');
-    });
-    html += '<div class="brainBot"><div class="bh">'+p.name+' <span>'+pers.style+'</span></div><ul>'
-      + '<li>Discard hue cards yaad: <b>'+discarded+'</b></li>'
-      + '<li>Void pakre: '+(voids.length?voids.join(' · '):'abhi koi nahi')+'</li>'
-      + '<li>Dusron ke uthaye hue cards yaad: <b>'+known+'</b></li>'
-      + '<li>Badla target: '+(revenge.length?revenge.join(' · '):'abhi koi nahi')+'</li>'
-      + '</ul></div>';
-  });
-  brainBody.innerHTML = html;
-}
 function renderScore(){
-  $('scGames').textContent = score.games;
   $('scSafe').textContent = score.safe;
   $('scBhabhi').textContent = score.bhabhi;
 }
-function renderAll(){ renderSeats(); renderTrick(); renderBanner(); renderHand(); renderTurnBar(); renderBrain(); renderScore(); }
+function renderAll(){ renderSeats(); renderTrick(); renderBanner(); renderHand(); renderTurn(); renderScore(); }
 
-
-/* ---------------- card flight animation ---------------- */
+/* ---------------- card flight ---------------- */
 var flyLayer = $('flyLayer');
-function zoneRect(){ return tableEl.parentElement.getBoundingClientRect(); }
+function zoneRect(){ return stageEl.getBoundingClientRect(); }
 function centerInZone(rect){
   var z = zoneRect();
   return { x: rect.left + rect.width/2 - z.left, y: rect.top + rect.height/2 - z.top };
 }
 function trickDest(pid){
-  var t = tableEl.getBoundingClientRect(), z = zoneRect(), off = trickOffset(pid);
+  var t = feltEl.getBoundingClientRect(), z = zoneRect(), off = trickOffset(pid);
   return { x: t.left - z.left + t.width/2 + off.x, y: t.top - z.top + t.height/2 + off.y };
 }
 function sourceCenter(pid, cardId){
@@ -1261,7 +1332,7 @@ function sourceCenter(pid, cardId){
   if(pid===0) el = handEl.querySelector('[data-card-id="'+cardId+'"]');
   else el = seatsEl.querySelector('[data-seat="'+pid+'"] .avatar') || seatsEl.querySelector('[data-seat="'+pid+'"]');
   if(el) return centerInZone(el.getBoundingClientRect());
-  var t = tableEl.getBoundingClientRect(), z = zoneRect();
+  var t = feltEl.getBoundingClientRect(), z = zoneRect();
   return { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height/2 };
 }
 function trackAnim(a){ activeAnims.push(a); return a; }
@@ -1272,12 +1343,11 @@ function cancelAnims(){
 }
 function flyCardTo(card, from, to, rot, g, done){
   if(RM){ done(); return; }
-  var w = window.innerWidth<=640 ? 50 : 58, h = Math.round(w*1.414);
+  var w = window.innerWidth<=680 ? 54 : 64, h = Math.round(w*1.406);
   var el = document.createElement('div');
   el.className = 'flyCard';
   el.style.left = (from.x - w/2)+'px'; el.style.top = (from.y - h/2)+'px';
-  var red = (card.suit==='H'||card.suit==='D') ? ' red' : '';
-  el.innerHTML = '<div class="pcard'+red+'">'+cardHTML(card)+'</div>';
+  el.innerHTML = cardDiv(card);
   flyLayer.appendChild(el);
   var dx = to.x - from.x, dy = to.y - from.y;
   var arc = Math.min(64, 26 + Math.abs(dx)*0.12);
@@ -1290,7 +1360,7 @@ function flyCardTo(card, from, to, rot, g, done){
   var finished = false;
   function finish(){ if(finished) return; finished = true; if(el.parentNode) el.parentNode.removeChild(el); if(g===gen) done(); }
   a.onfinish = finish;
-  setTimeout(finish, dur(410)+120); // safety: flow kabhi na ruke
+  setTimeout(finish, dur(410)+120);
 }
 function collectTrick(kind, picker, g, done){
   var els = trickEl.querySelectorAll('.trickCard');
@@ -1301,8 +1371,8 @@ function collectTrick(kind, picker, g, done){
     var seat = seatsEl.querySelector('[data-seat="'+picker+'"]');
     target = seat ? centerInZone(seat.getBoundingClientRect()) : trickDest(picker);
   } else {
-    var t = tableEl.getBoundingClientRect(), z = zoneRect();
-    target = { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height*0.16 };
+    var t = feltEl.getBoundingClientRect(), z = zoneRect();
+    target = { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height*0.15 };
   }
   var zr = zoneRect();
   els.forEach(function(el,i){
@@ -1334,7 +1404,7 @@ function flipHand(oldLefts){
     var dx = old - el.getBoundingClientRect().left;
     if(Math.abs(dx) < 2) return;
     el.style.transition = 'none';
-    el.style.transform = 'translateX('+dx+'px)';
+    el.style.transform = 'translateX('+dx+'px) rotate(var(--rot,0deg))';
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){
         el.style.transition = '';
@@ -1344,13 +1414,12 @@ function flipHand(oldLefts){
   });
 }
 function animateDeal(g, done){
-  // hand cards stagger-in
   handEl.querySelectorAll('.pcard').forEach(function(el,i){
     el.classList.add('dealIn');
     el.style.animationDelay = (i*20)+'ms';
   });
   if(RM){ setTimeout(function(){ if(g===gen) done(); }, 60); return; }
-  var t = tableEl.getBoundingClientRect(), z = zoneRect();
+  var t = feltEl.getBoundingClientRect(), z = zoneRect();
   var from = { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height/2 };
   var targets = [];
   state.players.forEach(function(pl){
@@ -1365,7 +1434,7 @@ function animateDeal(g, done){
     targets.forEach(function(to){
       var el = document.createElement('div');
       el.className = 'flyBack';
-      el.style.left = (from.x-15)+'px'; el.style.top = (from.y-21)+'px';
+      el.style.left = (from.x-18)+'px'; el.style.top = (from.y-25)+'px';
       flyLayer.appendChild(el);
       var dx = to.x-from.x, dy = to.y-from.y;
       var a = el.animate([
@@ -1386,7 +1455,7 @@ function startGame(){
   ensureAudio();
   gen++;
   var g = gen;
-  busy = true; displayTrick = null; banner = null; bubble = null; gameOverShown = false;
+  busy = true; displayTrick = null; banner = null; gameOverShown = false;
   pendingPickup = null; justLanded = -1; justAddedIds = {}; cancelAnims();
   state = null;
   $('endOverlay').classList.remove('show');
@@ -1426,11 +1495,8 @@ function dealAndPlay(g){
     if(p.isBot) memories[p.id] = AI.createMemory(p.id, allIds);
   });
   busy = true; displayTrick = null; banner = null; pendingPickup = null;
-  turnBar.className = 'turnBar'; turnBar.textContent = '🂡 Cards bant rahe hain…';
-  logEl.innerHTML = '';
-  log('🂡 Cards bant gaye! '+playerCount+' players, har aik ke paas ~'+state.players[0].hand.length+' cards.','sys');
-  log('♠ Hukum ka Ikka (A♠) '+pname(state.leader)+' ke paas hai — pehli chaal wahi chalega.','sys');
-  $('startBtn').textContent = '↻ Dobara Start';
+  turnPill.className = 'glass'; turnPill.textContent = '🂡 Cards bant rahe hain…';
+  $('startBtn').textContent = '↻ Restart';
   renderAll();
   var starter = 1 + Math.floor(Math.random()*(playerCount-1));
   speak(pick(LINES.start), starter, true);
@@ -1471,9 +1537,6 @@ function doMove(pid, cardId, g){
 
   var playEv = events.filter(function(e){return e.type==='play';})[0];
   var snapshot = prevTrick.concat([{ player:pid, card:playEv.card }]);
-  log(pname(pid)+' ne '+clabel(playEv.card)+' ('+SUIT_NAME[playEv.card.suit]+') phenka'
-      + (playEv.isThulla ? ' — THULLA! 😱' : ''));
-
   var pickup = events.filter(function(e){return e.type==='pickup';})[0];
   var saaf = events.filter(function(e){return e.type==='saaf';})[0];
   var firstDone = events.filter(function(e){return e.type==='firstTrickDone';})[0];
@@ -1491,7 +1554,6 @@ function doMove(pid, cardId, g){
     };
   }
 
-  // Card hawa me hai: trick par abhi purane cards, haath smooth slide kare
   displayTrick = prevTrick; banner = null; justLanded = -1;
   renderAll();
   flipHand(handLefts);
@@ -1512,8 +1574,7 @@ function doMove(pid, cardId, g){
     }
     if(pickup){
       banner = { kind:'thulla', title:'THULLA!',
-        sub: pname(pickup.thullaBy)+' ne thulla diya — '+pname(pickup.picker)+' saaray '+pickup.cards.length+' cards uthayega! 😂' };
-      log('💥 THULLA! '+pname(pickup.thullaBy)+' ne phansaya, '+pname(pickup.picker)+' ne '+pickup.cards.length+' cards uthaye.','hot');
+        sub: pname(pickup.thullaBy)+' ne phansaya — '+pname(pickup.picker)+' uthayega 😂' };
       sndThulla();
       if(pickup.thullaBy===0){
         if(pickup.picker>0) speak(pick(LINES.thullaVictim), pickup.picker, true);
@@ -1525,23 +1586,19 @@ function doMove(pid, cardId, g){
       }
     } else if(saaf){
       banner = { kind:'saaf', title:'SAAF!',
-        sub: 'Sab ne follow kiya — '+pname(saaf.winner)+' agli lead karega.' };
-      log('✅ SAAF! Cards discard, '+pname(saaf.winner)+' lead karega.','good');
+        sub: pname(saaf.winner)+' lead karega' };
       sndSaaf();
       if(Math.random()<0.22){
         var sp = 1+Math.floor(Math.random()*(state.players.length-1));
         if(!state.players[sp].safe) speak(pick(LINES.saaf), sp, false);
       }
     } else if(firstDone){
-      banner = { kind:'saaf', title:'PEHLI CHAAL SAAF!',
-        sub: 'Pehli chaal ke cards discard — '+pname(firstDone.winner)+' dobara lead karega.' };
-      log('✅ Pehli chaal saaf — cards discard, '+pname(firstDone.winner)+' lead karega.','good');
+      banner = { kind:'saaf', title:'SAAF!',
+        sub: 'Pehli chaal discard — '+pname(firstDone.winner)+' lead karega' };
       sndSaaf();
     }
-    safes.forEach(function(ev){ log('🎉 '+pname(ev.player)+' SAFE ho gaya!','good'); });
     renderAll();
 
-    // Chota banner, phir cards khud picker/discard ki taraf urte hain — freeze nahi
     setTimeout(function(){
       if(g!==gen) return;
       banner = null;
@@ -1572,27 +1629,24 @@ function doMove(pid, cardId, g){
 function showEnd(g){
   if(gameOverShown) return;
   gameOverShown = true;
-  score.games++;
   var bhabhi = state.bhabhi;
   var title, meme, detail, emoji;
   if(bhabhi===null){
     title='Koi Bhabhi Nahi!'; emoji='🤝';
     meme='Sab aik sath nikal gaye — kamaal hai!';
-    detail='Aakhri chaal saaf ho gayi aur sab ke haath khaali. Dobara khelo!';
+    detail='Aakhri chaal saaf, sab ke haath khaali.';
   } else if(bhabhi===0){
     score.bhabhi++;
-    title='Tum BHABHI Ban Gaye!'; emoji='👑';
+    title='Tum BHABHI!'; emoji='👑';
     meme=pick(LINES.bhabhiHuman);
-    detail='Tumhare paas '+state.players[0].hand.length+' cards reh gaye. Bots ne tumhein phansa diya — badla lene ke liye phir khelo!';
-    log('👑 Tum BHABHI ban gaye!','hot');
+    detail='Tumhare paas '+state.players[0].hand.length+' cards reh gaye. Badla lene ke liye phir khelo!';
   } else {
     var pos = state.safeOrder.indexOf(0)+1;
     if(pos>0) score.safe++;
-    title=state.players[bhabhi].name+' BHABHI Ban Gaya!'; emoji='🎉';
+    title=state.players[bhabhi].name+' BHABHI!'; emoji='🎉';
     meme=pick(LINES.bhabhiBot);
     detail='Tum '+(pos>0 ? pos+' number par safe hue' : 'safe hue')+'. '
-      + state.players[bhabhi].name+' ke paas '+state.players[bhabhi].hand.length+' cards reh gaye — aaj ki bhabhi wahi hai!';
-    log('👑 '+state.players[bhabhi].name+' BHABHI ban gaya! Tum safe 🎉','good');
+      + state.players[bhabhi].name+' ke paas '+state.players[bhabhi].hand.length+' cards reh gaye.';
   }
   renderAll();
   sndBhabhi();
@@ -1628,14 +1682,12 @@ function wireToggle(id, get, set){
     if(id==='voiceTog' && !voicesOn && 'speechSynthesis' in window){
       try{ window.speechSynthesis.cancel(); }catch(e){}
     }
-    if(id==='brainTog') renderBrain();
   });
 }
 wireToggle('soundTog', function(){return soundOn;}, function(v){soundOn=v;});
 wireToggle('voiceTog', function(){return voicesOn;}, function(v){voicesOn=v;});
-wireToggle('brainTog', function(){return brainOn;}, function(v){brainOn=v;});
 $('rulesBtn').addEventListener('click',function(){ $('rulesOverlay').classList.add('show'); });
-$('rulesClose').addEventListener('click',function(){ $('rulesOverlay').classList.remove('show'); });
+$('againBtn2').addEventListener('click',function(){ $('rulesOverlay').classList.remove('show'); });
 $('rulesOverlay').addEventListener('click',function(e){ if(e.target===this) this.classList.remove('show'); });
 window.addEventListener('resize', fitHand);
 if('speechSynthesis' in window) window.speechSynthesis.getVoices();

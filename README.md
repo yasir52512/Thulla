@@ -15,7 +15,7 @@ sab yaad rakhta hai, aur dusron ko phansane wali chaalain chalta hai.
   saaray cards utha leta hai.
 - Sab follow kar lein to chaal **SAAF**. Cards khatam = safe.
   Aakhir me cards reh gaye to tum **BHABHI** 😄
-- **🧠 AI Brain** button se live dekho ke har bot kya yaad rakhe hue hai.
+- Premium full-screen casino table layout — koi side panel/log nahi, sirf game.
 - Bots meme-style Roman Urdu voices me boltay bhi hain (🗣️ Voices toggle).
 
 ## Bots: Ustad, Chacha, Bhaijan, Don
