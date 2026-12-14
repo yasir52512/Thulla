@@ -16,7 +16,7 @@ sab yaad rakhta hai, aur dusron ko phansane wali chaalain chalta hai.
 - Sab follow kar lein to chaal **SAAF**. Cards khatam = safe.
   Aakhir me cards reh gaye to tum **BHABHI** 😄
 - Premium full-screen casino table layout — koi side panel/log nahi, sirf game.
-- Bots meme-style Roman Urdu voices me boltay bhi hain (🗣️ Voices toggle).
+- Thulla Club style layout: neon signs, laal trapezoid table, bare avatar aur cards. Bots bolte nahi — sirf halki card ki awaz hai.
 
 ## Bots: Ustad, Chacha, Bhaijan, Don
 
