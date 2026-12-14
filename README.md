@@ -25,8 +25,10 @@ sab yaad rakhta hai, aur dusron ko phansane wali chaalain chalta hai.
 - **Code se Join karo**: dost site khol kar naam + code likhe, tumhari lobby me aa jaye ga.
 - Host jab chahe **Game Start** dabaye — jo seats khali hain, wahan trained AI
   bots baith jayein ge (masalan 4 wali game me host + 1 dost = baaki 2 bots).
-- Ye peer-to-peer hai (PeerJS/WebRTC): room banane wale ka browser host/server
-  banta hai, koi alag server nahi chahiye. Har dost ko sirf usi ke cards dikhte hain.
+- Room banane wale ka browser host banta hai; dost MQTT connection servers
+  (5 public brokers, ek fail ho to baaki chalte hain) ke zariye judte hain,
+  koi alag server nahi chahiye. Messages encrypted hain, har dost ko sirf
+  usi ke cards dikhte hain.
 - Dost disconnect ho jaye to us ki seat bot sambhal leta hai; host chala jaye
   to game khatam ho jati hai.
 

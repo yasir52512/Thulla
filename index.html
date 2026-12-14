@@ -423,6 +423,13 @@
   .paneHint{color:var(--muted);font-size:13.5px;line-height:1.55;margin:10px 4px 0}
   .errTxt{display:none;color:#ff9db0;font-weight:700;font-size:14px;margin-top:12px;line-height:1.5}
   .errTxt.show{display:block}
+  .statusTxt{display:none;color:var(--gold2);font-weight:700;font-size:13.5px;margin-top:12px;line-height:1.5}
+  .statusTxt.show{display:block}
+  .spin{display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:-2px;
+    border:2.5px solid rgba(42,28,0,.3);border-top-color:#2a1c00;border-radius:50%;
+    animation:spinRot .7s linear infinite}
+  @keyframes spinRot{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}}
   .roomCode{font-family:Georgia,serif;font-weight:900;font-size:clamp(52px,14vw,78px);letter-spacing:12px;
     line-height:1.1;margin:6px 0 2px;padding-left:12px;
     background:linear-gradient(180deg,#fff3cf,#ffe08a 50%,#b98c1e);
@@ -541,6 +548,7 @@
       </div>
       <button type="button" class="bigGold" id="createBtn">👑 Room Banao</button>
       <p class="paneHint">6-digit code bane ga — doston ko bhejo, wo isi site par code daal kar join karein ge. Jo seats khali reh gayin, wahan trained bots khelein ge.</p>
+      <p class="statusTxt" id="createStatus" role="status"></p>
       <p class="errTxt" id="createError"></p>
     </div>
 
@@ -551,6 +559,7 @@
       <input class="fld codeFld" id="joinCode" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="------" autocomplete="off">
       <button type="button" class="bigGold" id="joinBtn">🔑 Join Karo</button>
       <p class="paneHint">Dost ne jo code bheja hai wo yahan likho — seedha usi ke room me pohanch jao ge.</p>
+      <p class="statusTxt" id="joinStatus" role="status"></p>
       <p class="errTxt" id="joinError"></p>
     </div>
   </div>
@@ -1873,7 +1882,17 @@ function humanPlay(cardId){
     if(!guestSend({ type:'move', cardId:cardId })){
       busy = false; renderAll();
       showNote('Connection nahi hai — host se rabta toota hua hai');
+      return;
     }
+    /* Host ka jawab na aaye to screen atki na rahe — dobara sync mango. */
+    clearGuestWatchdog();
+    guestWatchdog = setTimeout(function(){
+      guestWatchdog = null;
+      if(mode==='guest' && state && state.phase==='playing' && busy){
+        showNote('Host ka jawab der se aa raha hai — dobara sync ho raha hai…');
+        guestSend({ type:'resync' });
+      }
+    }, 6000);
     return;
   }
   doMove(0, cardId, gen);
@@ -1975,29 +1994,313 @@ function showEnd(g){
   $('endOverlay').classList.add('show');
 }
 
-/* ---------------- multiplayer (PeerJS, host-authoritative) ----------------
+/* ---------------- multiplayer (MQTT, host-authoritative) ----------------
    Apna server nahi hai: room banane wala HOST hai, usi ka browser engine +
-   trained bots chalata hai, dost WebRTC se seedha us se connect hote hain.
-   Har dost ko sirf usi ke cards bheje jate hain. */
-var peer = null, hostConn = null, leaving = false;
-var room = null;   // host: {code, seats:[{name,kind,avatarKey,conn}]}
+   trained bots chalata hai. Host aur dost public MQTT brokers ke zariye
+   choti encrypted messages bhejte hain — WebRTC/NAT/TURN ka masla hi nahi.
+   Har dost ko sirf usi ke cards bheje jate hain.
+   Pehle PeerJS tha: ek hi CDN + ek hi broker par depend tha, us ka free
+   TURN relay band ho chuka tha, is liye laptop par room banna fail ho
+   jata tha aur generic error asal wajah chhupa
+   deta tha. Ab host aur dost DONO ek saath saaray connection servers se
+   connect hote hain (multi-home): laptop par ek server block ho aur
+   mobile par doosra, tab bhi jo ek server dono ko mil jaye usi par game
+   chal jati hai. Har message par unique id hai, is liye ek hi message
+   kai servers se aa jaye to duplicate nahi chalta. Fail ho to asal
+   wajah screen par likhi aati hai, fake error nahi. */
+var leaving = false;
+var room = null;   // host: {code, seats:[{name,kind,avatarKey,guestId,lastSeen}]}
 var guestLobby = null;
 var guestMoveQueue = [], guestAnimating = false;
+var guestWatchdog = null;
+function clearGuestWatchdog(){ if(guestWatchdog){ clearTimeout(guestWatchdog); guestWatchdog = null; } }
 var pendingGuestMove = null;
 var GUEST_AVATARS = ['bhaijan','don','chacha','ustad'];
-var peerLibPromise = null;
 
-function loadPeerJS(){
-  if(window.Peer) return Promise.resolve();
-  if(peerLibPromise) return peerLibPromise;
-  peerLibPromise = new Promise(function(resolve, reject){
-    var sc = document.createElement('script');
-    sc.src = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
-    sc.onload = function(){ window.Peer ? resolve() : reject(new Error('load')); };
-    sc.onerror = function(){ peerLibPromise = null; reject(new Error('load')); };
-    document.head.appendChild(sc);
+/* Connection servers: host aur dost dono ek saath in sab se connect hote
+   hain. Ek server kisi network par block ho to baaki kaam karte hain;
+   eclipse wala port 443 par hai, jo aam tor par kahin block nahi hota. */
+var MQTT_BROKERS = [
+  { url:'wss://broker.emqx.io:8084/mqtt',         label:'broker.emqx.io' },
+  { url:'wss://broker.hivemq.com:8884/mqtt',      label:'broker.hivemq.com' },
+  { url:'wss://broker.connectmq.com:8084/mqtt',   label:'broker.connectmq.com' },
+  { url:'wss://mqtt.eclipseprojects.io:443/mqtt', label:'mqtt.eclipseprojects.io:443' },
+  { url:'wss://test.mosquitto.org:8081/mqtt',     label:'test.mosquitto.org' }
+];
+var MQTT_CDNS = [
+  { url:'https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js', label:'cdnjs.cloudflare.com' },
+  { url:'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',      label:'cdn.jsdelivr.net' },
+  { url:'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',                 label:'unpkg.com' }
+];
+var net = null;  // active transport: {clients:[{client,broker}], role, code, session,
+                 //  guestId, topics, key, sendChain, recvChain, timers, seen, ...}
+var mqttLibPromise = null;
+
+function loadMqttLib(onProgress){
+  if(window.mqtt && window.mqtt.connect) return Promise.resolve();
+  if(mqttLibPromise) return mqttLibPromise;
+  var failures = [];
+  function tryCdn(i){
+    if(i >= MQTT_CDNS.length){
+      mqttLibPromise = null;
+      return Promise.reject(new Error('Multiplayer library load nahi hui — teeno CDN fail ho gaye: '
+        + failures.join('; ') + '. Page refresh karke dobara try karo.'));
+    }
+    var cdn = MQTT_CDNS[i];
+    if(onProgress) onProgress('Multiplayer load ho raha hai… (' + cdn.label + ')');
+    return new Promise(function(resolve, reject){
+      var sc = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function(){
+        if(done) return; done = true;
+        failures.push(cdn.label + ' (8 second me jawab nahi aaya)');
+        reject(new Error('timeout'));
+      }, 8000);
+      sc.src = cdn.url;
+      sc.onload = function(){
+        if(done) return; done = true; clearTimeout(timer);
+        if(window.mqtt && window.mqtt.connect) resolve();
+        else { failures.push(cdn.label + ' (library sahi load nahi hui)'); reject(new Error('bad')); }
+      };
+      sc.onerror = function(){
+        if(done) return; done = true; clearTimeout(timer);
+        failures.push(cdn.label + ' (load fail)');
+        reject(new Error('load'));
+      };
+      document.head.appendChild(sc);
+    }).catch(function(){ return tryCdn(i + 1); });
+  }
+  mqttLibPromise = tryCdn(0);
+  return mqttLibPromise;
+}
+
+/* ---- topic + encryption: topic code ke hash se banta hai (guess nahi hota),
+        payload AES-GCM se encrypt hota hai code-derived key se. Encryption
+        kisi wajah se na ho sake to game rukti nahi, plain bhej dete hain. ---- */
+var ROOM_SALT = 'thulla-club-v2|';
+function fallbackHash(str){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch;
+  for(i = 0; i < str.length; i++){
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  var out = '';
+  for(i = 0; i < 4; i++) out += ('0000000' + ((h2 >>> (i * 8)) * 4294967296 + (h1 >>> 0)).toString(16)).slice(-8);
+  return out;
+}
+function sha256Hex(str){
+  if(!(window.crypto && crypto.subtle && crypto.subtle.digest))
+    return Promise.resolve(fallbackHash(str) + fallbackHash(str + '|2'));
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }).catch(function(){ return fallbackHash(str) + fallbackHash(str + '|2'); });
+}
+function deriveRoomKey(code){
+  if(!(window.crypto && crypto.subtle && crypto.subtle.importKey)) return Promise.resolve(null);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(ROOM_SALT + 'key|' + code))
+    .then(function(buf){
+      return crypto.subtle.importKey('raw', buf, { name:'AES-GCM' }, false, ['encrypt','decrypt']);
+    }).catch(function(){ return null; });
+}
+function b64encode(buf){
+  var bytes = new Uint8Array(buf), s = '';
+  for(var i = 0; i < bytes.length; i += 8192)
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(s);
+}
+function b64decode(str){
+  var s = atob(str), bytes = new Uint8Array(s.length);
+  for(var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return bytes;
+}
+function encodeMsg(n, msg){
+  if(!n.key) return Promise.resolve(JSON.stringify({ p:msg }));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, n.key,
+      new TextEncoder().encode(JSON.stringify(msg)))
+    .then(function(ct){ return JSON.stringify({ e:1, iv:b64encode(iv), d:b64encode(ct) }); })
+    .catch(function(){ return JSON.stringify({ p:msg }); });
+}
+function decodeMsg(n, payload){
+  var env;
+  try{ env = JSON.parse(payload.toString()); }catch(e){ return Promise.resolve(null); }
+  if(env.p) return Promise.resolve(env.p);
+  if(env.e && n.key){
+    return crypto.subtle.decrypt({ name:'AES-GCM', iv:b64decode(env.iv) }, n.key, b64decode(env.d))
+      .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); })
+      .catch(function(){ return null; });
+  }
+  return Promise.resolve(null);
+}
+function roomTopics(code){
+  return sha256Hex(ROOM_SALT + 'topic|' + code).then(function(hash){
+    var base = 'thulla-club/v2/' + hash.slice(0, 40);
+    return { base:base, presence:base + '/p', toHost:base + '/h',
+             guest:function(id){ return base + '/g/' + id; } };
   });
-  return peerLibPromise;
+}
+function randomId(){
+  var s = '';
+  var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  for(var i = 0; i < 12; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+/* ---- ek broker se connect: 12 second timeout, asal wajah ke saath reject ---- */
+function connectBroker(broker, clientId){
+  return new Promise(function(resolve, reject){
+    var client;
+    try{
+      client = window.mqtt.connect(broker.url, {
+        clientId: clientId, clean: true, keepalive: 30,
+        connectTimeout: 9000, reconnectPeriod: 3000
+      });
+    }catch(e){
+      reject(new Error(broker.label + ' (' + (e && e.message ? e.message : 'connect fail') + ')'));
+      return;
+    }
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(settled) return; settled = true;
+      try{ client.end(true); }catch(e){}
+      reject(new Error(broker.label + ' (12 second me jawab nahi aaya)'));
+    }, 12000);
+    client.on('connect', function(){
+      if(settled) return; settled = true; clearTimeout(timer);
+      resolve(client);
+    });
+    client.on('error', function(err){
+      if(settled) return; settled = true; clearTimeout(timer);
+      try{ client.end(true); }catch(e){}
+      reject(new Error(broker.label + ' (' + (err && err.message ? err.message : 'connection error') + ')'));
+    });
+  });
+}
+function netAnyConnected(n){
+  return !!(n && n.clients.some(function(e){ return e.client.connected; }));
+}
+function connectedLabels(n){
+  return n.clients.filter(function(e){ return e.client.connected; })
+                  .map(function(e){ return e.broker.label; });
+}
+function netSubscribeEntry(n, entry, topics){
+  return new Promise(function(resolve, reject){
+    var timer = setTimeout(function(){
+      reject(new Error(entry.broker.label + ' (subscribe ka jawab nahi aaya)'));
+    }, 8000);
+    entry.client.subscribe(topics, { qos:1 }, function(err){
+      clearTimeout(timer);
+      if(err) reject(new Error(entry.broker.label + ' (' + err.message + ')'));
+      else resolve();
+    });
+  });
+}
+/* Ek server connect ho gaya: us par subscribe karo, host ho to presence
+   bhejo, guest join ho chuka ho to dobara hello bhejo. Jo server dair se
+   connect ho, wo bhi isi tarah jud jata hai — room dobara nahi banana
+   parta. */
+function addClient(n, client, broker){
+  var entry = { client:client, broker:broker, everConnected:true };
+  n.clients.push(entry);
+  wireClient(n, entry);
+  var topics = n.role === 'host' ? [n.topics.presence, n.topics.toHost]
+                                 : [n.topics.presence, n.topics.guest(n.guestId)];
+  return netSubscribeEntry(n, entry, topics).then(function(){
+    n.readyCount++;
+    if(n.dead){ try{ client.end(true); }catch(e){} return; }
+    if(n.role === 'host'){
+      publishPresence(n);
+      if(!n.claiming && room){
+        if(state) hostBroadcastSnapshots('snapshot', true);
+        else hostBroadcast(lobbyPayload());
+      }
+    } else if(n.joined){
+      guestSend({ type:'hello', guestId:n.guestId, name:cleanName($('guestName').value, 'Dost') });
+    }
+  }).catch(function(err){
+    n.clients = n.clients.filter(function(e){ return e !== entry; });
+    try{ client.end(true); }catch(e){}
+    throw err;
+  });
+}
+/* Saaray servers se ek saath connect karo. Pehla server jud jaye to aage
+   barho, baaki background me judte rehte hain. Sab fail ho jayein to
+   false, aur n.failures me har server ki asal wajah hoti hai. */
+function startBrokerConnections(n, clientId, onStatus){
+  return new Promise(function(resolve){
+    var settled = 0, resolved = false;
+    function maybeResolve(){
+      if(resolved) return;
+      if(n.readyCount > 0){ resolved = true; resolve(true); }
+      else if(settled >= MQTT_BROKERS.length){ resolved = true; resolve(false); }
+    }
+    MQTT_BROKERS.forEach(function(broker){
+      connectBroker(broker, clientId).then(function(client){
+        if(n.dead || net !== n){
+          try{ client.end(true); }catch(e){}
+          settled++; maybeResolve();
+          return null;
+        }
+        return addClient(n, client, broker).then(function(){
+          settled++;
+          if(onStatus) onStatus();
+          maybeResolve();
+        });
+      }).catch(function(err){
+        settled++;
+        n.failures.push(err && err.message ? err.message : broker.label + ' (connect fail)');
+        if(onStatus) onStatus();
+        maybeResolve();
+      });
+    });
+  });
+}
+/* Message saaray connected servers par bhejo (jo server dost tak pohanch
+   jaye, wahi kaafi hai). Har message ki unique id hai, is liye dost ko
+   wahi message do servers se mile to doosri copy ignore ho jati hai.
+   Sends serialize hote hain taake encryption se order na bigre, aur ek
+   server jawab na de to 4 second baad aage barh jate hain. */
+function netPublish(n, topic, msg, opts){
+  if(!n || !n.clients.length) return Promise.resolve(false);
+  msg._mid = n.session + '-' + (++n.msgSeq);
+  n.sendChain = n.sendChain.then(function(){
+    return encodeMsg(n, msg).then(function(payload){
+      var targets = n.clients.filter(function(e){ return e.client.connected; });
+      if(!targets.length) targets = n.clients.slice();
+      return Promise.all(targets.map(function(entry){
+        return new Promise(function(res){
+          var done = false;
+          var timer = setTimeout(function(){ if(!done){ done = true; res(false); } }, 4000);
+          try{
+            entry.client.publish(topic, payload, opts || { qos:1 }, function(err){
+              if(done) return; done = true; clearTimeout(timer); res(!err);
+            });
+          }catch(e){ if(!done){ done = true; clearTimeout(timer); res(false); } }
+        });
+      })).then(function(results){
+        return results.some(function(r){ return r; });
+      });
+    });
+  }).catch(function(){ return false; });
+  return n.sendChain;
+}
+function setBusy(btn, label){
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>' + esc(label);
+}
+function clearBusy(btn, label){
+  btn.disabled = false;
+  btn.textContent = label;
+}
+function showStatus(id, msg){
+  var e = $(id);
+  if(!msg){ e.classList.remove('show'); e.textContent = ''; return; }
+  e.textContent = msg; e.classList.add('show');
 }
 var noteTimer = null;
 function showNote(msg){
@@ -2063,11 +2366,15 @@ function renderLobby(){
 }
 
 /* ---- host ---- */
+function hostSendTo(seatIdx, msg){
+  if(!room || !net) return;
+  var seat = room.seats[seatIdx];
+  if(seat && seat.kind === 'human' && seat.guestId)
+    netPublish(net, net.topics.guest(seat.guestId), msg);
+}
 function hostBroadcast(msg){
   if(!room) return;
-  room.seats.forEach(function(seat){
-    if(seat.conn && seat.conn.open){ try{ seat.conn.send(msg); }catch(e){} }
-  });
+  room.seats.forEach(function(seat, i){ hostSendTo(i, msg); });
 }
 function lobbyPayload(){
   return { type:'lobby', code:room.code, total:room.seats.length,
@@ -2090,21 +2397,17 @@ function snapshotFor(seat){
       ? Engine.legalMoves(state, seat).map(function(c){ return c.id; }) : []
   };
 }
-function hostBroadcastSnapshots(type){
+function hostBroadcastSnapshots(type, resync){
   if(!room || !state) return;
   room.seats.forEach(function(seat, i){
-    if(seat.conn && seat.conn.open){
-      try{ seat.conn.send({ type:type, snapshot:snapshotFor(i) }); }catch(e){}
-    }
+    hostSendTo(i, { type:type, resync:!!resync, snapshot:snapshotFor(i) });
   });
 }
 function hostBroadcastMove(events){
   if(!room || !state) return;
   var plain = JSON.parse(JSON.stringify(events));
   room.seats.forEach(function(seat, i){
-    if(seat.conn && seat.conn.open){
-      try{ seat.conn.send({ type:'move', events:plain, snapshot:snapshotFor(i) }); }catch(e){}
-    }
+    hostSendTo(i, { type:'move', events:plain, snapshot:snapshotFor(i) });
   });
 }
 function processPendingGuestMove(){
@@ -2114,9 +2417,13 @@ function processPendingGuestMove(){
     return;
   }
   var m = pendingGuestMove; pendingGuestMove = null;
-  if(state.turn!==m.seat) return;
   var legal = Engine.legalMoves(state, m.seat);
-  if(!legal.some(function(c){ return c.id===m.cardId; })) return;
+  if(state.turn!==m.seat || !legal.some(function(c){ return c.id===m.cardId; })){
+    /* Chaal qabool nahi hui — guest ko taza halat bhejo taake us ki
+       screen atki na rahe. */
+    hostSendTo(m.seat, { type:'snapshot', resync:true, snapshot:snapshotFor(m.seat) });
+    return;
+  }
   doMove(m.seat, m.cardId, gen);
 }
 function fillBots(){
@@ -2137,7 +2444,8 @@ function convertSeatToBot(seatIdx){
   var oldName = seat.name;
   var used = room.seats.filter(function(x){ return x.kind==='bot'; }).map(function(x){ return x.avatarKey; });
   var key = PERSONALITY_KEYS.filter(function(k){ return used.indexOf(k)===-1; })[0] || 'don';
-  seat.kind = 'bot'; seat.avatarKey = key; seat.name = AI.PERSONALITIES[key].label; seat.conn = null;
+  seat.kind = 'bot'; seat.avatarKey = key; seat.name = AI.PERSONALITIES[key].label;
+  seat.guestId = null; seat.lastSeen = 0;
   if(state && state.phase==='playing' && state.players[seatIdx]){
     var pl = state.players[seatIdx];
     pl.isBot = true; pl.personality = key; pl.avatarKey = key;
@@ -2151,104 +2459,251 @@ function convertSeatToBot(seatIdx){
   hostBroadcast({ type:'note', msg: oldName+' chala gaya — us ki seat bot ne sambhal li' });
   showNote(oldName+' chala gaya — seat bot ne sambhal li');
 }
-function hostOnConnection(conn){
-  var seatIdx = -1;
-  conn.on('data', function(msg){
-    if(!msg || typeof msg!=='object') return;
-    if(msg.type==='hello' && seatIdx===-1){
-      if(state && state.phase==='playing'){
-        try{ conn.send({ type:'error', msg:'Game shuru ho chuki hai — host se naya code mango ya agli game ka intezar karo.' }); }catch(e){}
-        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 350);
-        return;
-      }
-      seatIdx = room.seats.findIndex(function(x){ return x.kind==='empty'; });
-      if(seatIdx===-1){
-        try{ conn.send({ type:'error', msg:'Room full hai — saari seats bhar gayin.' }); }catch(e){}
-        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 350);
-        return;
-      }
-      var seat = room.seats[seatIdx];
-      seat.kind = 'human'; seat.conn = conn;
-      seat.name = cleanName(msg.name, 'Dost '+seatIdx);
-      seat.avatarKey = GUEST_AVATARS[(seatIdx-1) % GUEST_AVATARS.length];
-      try{
-        conn.send({ type:'welcome', seat:seatIdx });
-        conn.send(lobbyPayload());
-      }catch(e){}
-      hostBroadcast(lobbyPayload());
-      renderLobby();
-      showNote(seat.name+' room me aa gaya');
+function guestGone(seatIdx){
+  if(!room || seatIdx <= 0) return;
+  var seat = room.seats[seatIdx];
+  if(!seat || seat.kind !== 'human') return;
+  if(state && state.phase === 'playing'){ convertSeatToBot(seatIdx); }
+  else {
+    var nm = seat.name;
+    seat.kind = 'empty'; seat.name = ''; seat.guestId = null; seat.lastSeen = 0; seat.avatarKey = 'don';
+    hostBroadcast(lobbyPayload());
+    renderLobby();
+    showNote(nm + ' room se chala gaya');
+  }
+}
+function hostOnGuestMessage(msg){
+  if(!room || !net || !msg || typeof msg.guestId !== 'string') return;
+  if(!/^[a-z0-9]{6,32}$/.test(msg.guestId)) return;
+  var seatIdx = room.seats.findIndex(function(x){ return x.kind === 'human' && x.guestId === msg.guestId; });
+  if(msg.type === 'hello'){
+    if(seatIdx > 0){
+      /* Wahi dost dobara hello bheje (reconnect / retry) — seat wahi rahe gi. */
+      room.seats[seatIdx].lastSeen = Date.now();
+      hostSendTo(seatIdx, { type:'welcome', seat:seatIdx });
+      if(state) hostSendTo(seatIdx, { type:'snapshot', resync:true, snapshot:snapshotFor(seatIdx) });
+      else hostSendTo(seatIdx, lobbyPayload());
       return;
     }
-    if(msg.type==='move' && seatIdx>0){
-      pendingGuestMove = { seat:seatIdx, cardId:msg.cardId };
-      processPendingGuestMove();
+    if(state && state.phase === 'playing'){
+      netPublish(net, net.topics.guest(msg.guestId),
+        { type:'error', msg:'Game shuru ho chuki hai — host se naya code mango ya agli game ka intezar karo.' });
+      return;
+    }
+    seatIdx = room.seats.findIndex(function(x){ return x.kind === 'empty'; });
+    if(seatIdx === -1){
+      /* Game khatam ho chuki ho ya lobby ho to bot wali seat dost ko de
+         do, taake agli game me wo bhi khel sake. */
+      seatIdx = room.seats.findIndex(function(x){ return x.kind === 'bot'; });
+    }
+    if(seatIdx === -1){
+      netPublish(net, net.topics.guest(msg.guestId),
+        { type:'error', msg:'Room full hai — saari seats bhar gayin.' });
+      return;
+    }
+    var seat = room.seats[seatIdx];
+    seat.kind = 'human'; seat.guestId = msg.guestId; seat.lastSeen = Date.now();
+    seat.name = cleanName(msg.name, 'Dost ' + seatIdx);
+    seat.avatarKey = GUEST_AVATARS[(seatIdx - 1) % GUEST_AVATARS.length];
+    hostSendTo(seatIdx, { type:'welcome', seat:seatIdx });
+    hostBroadcast(lobbyPayload());
+    renderLobby();
+    showNote(seat.name + ' room me aa gaya');
+    return;
+  }
+  if(seatIdx <= 0) return;
+  room.seats[seatIdx].lastSeen = Date.now();
+  if(msg.type === 'ping') return;
+  if(msg.type === 'bye'){ guestGone(seatIdx); return; }
+  if(msg.type === 'resync'){
+    if(state) hostSendTo(seatIdx, { type:'snapshot', resync:true, snapshot:snapshotFor(seatIdx) });
+    else hostSendTo(seatIdx, lobbyPayload());
+    return;
+  }
+  if(msg.type === 'move'){
+    pendingGuestMove = { seat:seatIdx, cardId:msg.cardId };
+    processPendingGuestMove();
+  }
+}
+function hostPresenceMsg(n){
+  return { type:'presence', session:n.session, ts:Date.now() };
+}
+function publishPresence(n){
+  netPublish(n, n.topics.presence, hostPresenceMsg(n), { qos:1, retain:true });
+}
+function startHostTimers(n){
+  publishPresence(n);
+  n.timers.push(setInterval(function(){ publishPresence(n); }, 2000));
+  n.timers.push(setInterval(function(){
+    if(net !== n || !room || !netAnyConnected(n)) return;
+    var now = Date.now();
+    room.seats.forEach(function(seat, i){
+      if(seat.kind === 'human' && seat.lastSeen && now - seat.lastSeen > 11000) guestGone(i);
+    });
+  }, 2000));
+}
+function hostGoneShow(){
+  if(leaving || mode !== 'guest') return;
+  $('lobbyOverlay').classList.remove('show');
+  hideCountdown();
+  $('hostGoneOverlay').classList.add('show');
+}
+/* Broker se aane wale messages yahan route hote hain (host + guest dono). */
+function routeNetMessage(n, topic, msg, packet){
+  if(!msg || net !== n) return;
+  if(msg._mid){
+    if(n.seen[msg._mid]) return;   /* wahi message doosre server se bhi aaya */
+    n.seen[msg._mid] = true;
+    n.seenQ.push(msg._mid);
+    if(n.seenQ.length > 800) delete n.seen[n.seenQ.shift()];
+  }
+  if(topic === n.topics.presence){
+    if(n.role === 'host'){
+      if(msg.type === 'presence' && msg.session && msg.session !== n.session && n.claiming
+         && (!packet.retain || (msg.ts && Date.now() - msg.ts < 8000)))
+        n.collision = true;
+      return;
+    }
+    if(msg.type === 'presence' && !msg.gone){
+      n.lastHostSeen = Date.now();
+      /* Fresh heartbeat, ya abhi ki retained presence — dono ka matlab
+         host zinda hai. Purani retained presence par join nahi karte. */
+      if(!packet.retain || (msg.ts && Date.now() - msg.ts < 6000)){
+        n.hostFound = true;
+        if(n.presenceWaiter){
+          var w = n.presenceWaiter; n.presenceWaiter = null; w(true);
+        }
+      }
+    } else if(msg.type === 'presence' && msg.gone && n.joined){
+      setTimeout(function(){
+        if(net === n && n.joined && Date.now() - n.lastHostSeen > 4500) hostGoneShow();
+      }, 5000);
+    }
+    return;
+  }
+  if(n.role === 'host' && topic === n.topics.toHost){ hostOnGuestMessage(msg); return; }
+  if(n.role === 'guest' && topic === n.topics.guest(n.guestId)){ guestOnMessage(msg); return; }
+}
+function wireClient(n, entry){
+  var client = entry.client;
+  client.on('message', function(topic, payload, packet){
+    n.recvChain = n.recvChain.then(function(){
+      return decodeMsg(n, payload).then(function(msg){ routeNetMessage(n, topic, msg, packet || {}); });
+    }).catch(function(){});
+  });
+  client.on('offline', function(){
+    if(net !== n || leaving) return;
+    if(netAnyConnected(n)) return;   /* baaki servers abhi chal rahe hain */
+    var now = Date.now();
+    if(now - (n.lastOfflineNote || 0) > 8000){
+      n.lastOfflineNote = now;
+      showNote('Connection hila hai — dobara connect ho raha hai…');
     }
   });
-  function gone(){
-    if(seatIdx<=0 || !room) return;
-    var seat = room.seats[seatIdx];
-    if(!seat || seat.conn!==conn) return;
-    if(state && state.phase==='playing'){ convertSeatToBot(seatIdx); }
-    else {
-      var nm = seat.name;
-      seat.kind='empty'; seat.name=''; seat.conn=null; seat.avatarKey='don';
-      hostBroadcast(lobbyPayload());
-      renderLobby();
-      showNote(nm+' room se chala gaya');
+  client.on('error', function(){ /* reconnect khud hota hai; asal error pehle connect par dikhta hai */ });
+  client.on('connect', function(){
+    if(net !== n || n.dead || !entry.everConnected) return;
+    /* Reconnect: host presence foran bheje, guest hello/resync bheje. */
+    if(n.role === 'host'){
+      publishPresence(n);
+      if(room){
+        room.seats.forEach(function(seat){ if(seat.kind === 'human') seat.lastSeen = Date.now(); });
+        if(state) hostBroadcastSnapshots('snapshot', true);
+        else hostBroadcast(lobbyPayload());
+      }
+    } else if(n.joined){
+      n.lastHostSeen = Date.now();
+      guestSend({ type:'hello', guestId:n.guestId, name:cleanName($('guestName').value, 'Dost') });
+      if(state) guestSend({ type:'resync', guestId:n.guestId });
     }
-    seatIdx = -1;
-  }
-  conn.on('close', gone);
-  conn.on('error', gone);
+  });
 }
 function createRoom(){
   ensureAudio();
-  showErr('createError','');
+  showErr('createError', '');
+  showStatus('createStatus', '');
   var btn = $('createBtn');
-  btn.disabled = true; btn.textContent = 'Room ban raha hai…';
-  loadPeerJS().then(function(){
-    var attempts = 0;
-    (function attempt(){
-      attempts++;
-      var code = String(Math.floor(100000 + Math.random()*900000));
-      var p = new Peer('thulla-club-'+code);
-      var settled = false;
-      p.on('open', function(){
-        if(settled) return; settled = true;
-        peer = p; mode = 'host'; mySeat = 0; leaving = false;
-        room = { code:code, seats:[] };
-        room.seats.push({ name:cleanName($('hostName').value,'You'), kind:'host', avatarKey:'you', conn:null });
-        for(var i=1;i<roomTotal;i++) room.seats.push({ name:'', kind:'empty', avatarKey:'don', conn:null });
-        playerCount = roomTotal;
-        btn.disabled = false; btn.textContent = '👑 Room Banao';
-        $('homeOverlay').classList.remove('show');
-        $('lobbyOverlay').classList.add('show');
-        updateChrome(); renderLobby(); renderAll();
+  setBusy(btn, 'Room ban raha hai…');
+  loadMqttLib(function(st){ showStatus('createStatus', st); })
+    .then(function(){ return attemptCreate(3); })
+    .catch(function(err){
+      clearBusy(btn, '👑 Room Banao');
+      showStatus('createStatus', '');
+      showErr('createError', err && err.message ? err.message : 'Room nahi ban saka — dobara try karo.');
+    });
+
+  function attemptCreate(collisionsLeft){
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    var session = randomId();
+    var n = null;
+    return Promise.all([roomTopics(code), deriveRoomKey(code)]).then(function(res){
+      n = { clients:[], readyCount:0, failures:[], role:'host', code:code, session:session,
+            guestId:null, topics:res[0], key:res[1],
+            sendChain:Promise.resolve(), recvChain:Promise.resolve(), timers:[],
+            claiming:true, collision:false, dead:false, hostFound:false,
+            seen:{}, seenQ:[], msgSeq:0, lastHostSeen:0, presenceWaiter:null,
+            joined:false, lastOfflineNote:0 };
+      net = n;
+      leaving = false;
+      showStatus('createStatus', 'Connection servers se ek saath connect ho raha hai…');
+      return startBrokerConnections(n, 'thulla-host-' + session, function(){
+        if(net === n && n.claiming)
+          showStatus('createStatus', 'Servers connect ho rahe hain… abhi tak: '
+            + (connectedLabels(n).join(', ') || 'koi nahi'));
       });
-      p.on('connection', hostOnConnection);
-      p.on('error', function(err){
-        if(settled){
-          if(err && err.type==='network') showNote('Internet connection me masla hai');
-          return;
-        }
-        settled = true;
-        try{ p.destroy(); }catch(e){}
-        if(err && err.type==='unavailable-id' && attempts<6){ attempt(); return; }
-        btn.disabled = false; btn.textContent = '👑 Room Banao';
-        showErr('createError','Room nahi ban saka — internet check karke dobara try karo.');
-      });
-    })();
-  }).catch(function(){
-    btn.disabled = false; btn.textContent = '👑 Room Banao';
-    showErr('createError','Multiplayer library load nahi hui — internet check karke dobara try karo.');
-  });
+    }).then(function(firstOk){
+      if(!firstOk){
+        throw new Error('Room nahi ban saka — koi bhi connection server connect nahi hua: '
+          + n.failures.join('; ')
+          + '. Tumhara net chal raha hai to ye servers is network ya browser par block ho sakte hain — '
+          + 'mobile data ya doosre Wi-Fi par try karo, ad-blocker extension band karke dekho, '
+          + 'ya thodi der baad dobara try karo.');
+      }
+      showStatus('createStatus', 'Connect ho gaya (' + connectedLabels(n).join(', ')
+        + ') — room code confirm ho raha hai…');
+      /* Code kisi aur live room se takra to nahi raha? Presence sun kar confirm karo. */
+      return new Promise(function(resolve){ setTimeout(resolve, 2200); });
+    }).then(function(){
+      if(n.collision){
+        cleanupNet(n);
+        if(collisionsLeft > 0) return attemptCreate(collisionsLeft - 1);
+        throw new Error('Room nahi ban saka — room code baar baar kisi aur room se takra gaya. Dobara try karo.');
+      }
+      n.claiming = false;
+      mode = 'host'; mySeat = 0; leaving = false;
+      room = { code:code, seats:[{ name:cleanName($('hostName').value, 'You'), kind:'host',
+                                   avatarKey:'you', guestId:null, lastSeen:0 }] };
+      for(var i = 1; i < roomTotal; i++)
+        room.seats.push({ name:'', kind:'empty', avatarKey:'don', guestId:null, lastSeen:0 });
+      playerCount = roomTotal;
+      startHostTimers(n);
+      clearBusy(btn, '👑 Room Banao');
+      showStatus('createStatus', '');
+      $('homeOverlay').classList.remove('show');
+      $('lobbyOverlay').classList.add('show');
+      updateChrome(); renderLobby(); renderAll();
+    }).catch(function(err){
+      if(n && net === n) cleanupNet(n);
+      throw err;
+    });
+  }
+}
+function cleanupNet(n){
+  if(!n) return;
+  n.dead = true;
+  n.timers.forEach(function(t){ clearInterval(t); });
+  n.timers = [];
+  if(net === n) net = null;
+  n.clients.forEach(function(e){ try{ e.client.end(true); }catch(err){} });
+  n.clients = [];
 }
 
 /* ---- guest ---- */
 function guestSend(msg){
-  if(hostConn && hostConn.open){ try{ hostConn.send(msg); return true; }catch(e){} }
-  return false;
+  if(!net || net.role !== 'guest' || !net.clients.length) return false;
+  if(!msg.guestId) msg.guestId = net.guestId;
+  netPublish(net, net.topics.toHost, msg);
+  return true;
 }
 function dispSeat(seat){ var n = state ? state.players.length : roomTotal; return (seat - mySeat + n) % n; }
 function stateFromSnapshot(snap){
@@ -2276,16 +2731,21 @@ function stateFromSnapshot(snap){
 }
 function guestOnMessage(msg){
   if(!msg || typeof msg!=='object') return;
+  if(net && net.role === 'guest') net.lastHostSeen = Date.now();
   if(msg.type==='welcome'){ mySeat = msg.seat; return; }
+  if(msg.type==='host-gone'){ hostGoneShow(); return; }
   if(msg.type==='lobby'){
+    clearGuestWatchdog();
     guestLobby = msg; roomTotal = msg.total; playerCount = msg.total;
     $('homeOverlay').classList.remove('show');
     if(!state) $('lobbyOverlay').classList.add('show');
     renderLobby();
+    if(net && net.joinSettle){ var s = net.joinSettle; net.joinSettle = null; s(true); }
     return;
   }
   if(msg.type==='error'){
     showErr('joinError', msg.msg || 'Join nahi ho saka.');
+    if(net && net.joinSettle){ var s2 = net.joinSettle; net.joinSettle = null; s2(false); }
     leaveRoom(true);
     $('homeOverlay').classList.add('show');
     return;
@@ -2304,6 +2764,18 @@ function guestOnMessage(msg){
     return;
   }
   if(msg.type==='snapshot'){
+    clearGuestWatchdog();
+    if(msg.resync && state && state.phase==='playing'){
+      /* Beech game me taza halat — deal animation dobara nahi chalegi,
+         bas screen sahi ho jaye gi aur atki hui chaal khul jaye gi. */
+      state = stateFromSnapshot(msg.snapshot);
+      legalIdsOverride = msg.snapshot.legalIds;
+      hideCountdown();
+      $('lobbyOverlay').classList.remove('show');
+      busy = guestAnimating;
+      updateChrome(); renderAll();
+      return;
+    }
     var g2 = gen;
     state = stateFromSnapshot(msg.snapshot);
     legalIdsOverride = msg.snapshot.legalIds;
@@ -2317,6 +2789,7 @@ function guestOnMessage(msg){
     return;
   }
   if(msg.type==='move'){
+    clearGuestWatchdog();
     guestMoveQueue.push(msg);
     processGuestMoves();
   }
@@ -2348,71 +2821,144 @@ function processGuestMoves(){
     processGuestMoves();
   });
 }
+function startGuestTimers(n){
+  n.timers.push(setInterval(function(){
+    if(net === n && n.joined) guestSend({ type:'ping', guestId:n.guestId });
+  }, 2500));
+  n.timers.push(setInterval(function(){
+    if(net !== n || !n.joined || !netAnyConnected(n)) return;
+    if(Date.now() - n.lastHostSeen > 11000) hostGoneShow();
+  }, 2000));
+}
 function joinRoom(){
   ensureAudio();
-  showErr('joinError','');
-  var code = $('joinCode').value.replace(/\D/g,'');
-  if(code.length!==6){ showErr('joinError','6-digit code likho — masalan 483920.'); return; }
+  showErr('joinError', '');
+  showStatus('joinStatus', '');
+  var code = $('joinCode').value.replace(/\D/g, '');
+  if(code.length !== 6){ showErr('joinError', '6-digit code likho — masalan 483920.'); return; }
   var btn = $('joinBtn');
-  btn.disabled = true; btn.textContent = 'Join ho raha hai…';
-  loadPeerJS().then(function(){
-    leaving = false;
-    peer = new Peer();
-    var joined = false, failed = false;
-    var timeout = setTimeout(function(){
-      if(joined || failed) return;
-      failed = true;
-      btn.disabled = false; btn.textContent = '🔑 Join Karo';
-      showErr('joinError','Ye code wala room nahi mila, code check karo.');
-      leaveRoom(true);
-    }, 15000);
-    peer.on('open', function(){
-      hostConn = peer.connect('thulla-club-'+code, { reliable:true });
-      hostConn.on('open', function(){
-        joined = true; clearTimeout(timeout);
-        mode = 'guest';
-        btn.disabled = false; btn.textContent = '🔑 Join Karo';
-        guestSend({ type:'hello', name:cleanName($('guestName').value,'Dost') });
-        updateChrome();
+  setBusy(btn, 'Room dhoond raha hai…');
+  var guestId = randomId();
+  var n = null;
+  loadMqttLib(function(st){ showStatus('joinStatus', st); })
+    .then(function(){ return Promise.all([roomTopics(code), deriveRoomKey(code)]); })
+    .then(function(res){
+      n = { clients:[], readyCount:0, failures:[], role:'guest', code:code, session:guestId,
+            guestId:guestId, topics:res[0], key:res[1],
+            sendChain:Promise.resolve(), recvChain:Promise.resolve(), timers:[],
+            claiming:false, collision:false, dead:false, hostFound:false,
+            seen:{}, seenQ:[], msgSeq:0, lastHostSeen:0, presenceWaiter:null,
+            joinSettle:null, joined:false, lastOfflineNote:0 };
+      net = n;
+      leaving = false;
+      showStatus('joinStatus', 'Connection servers par room ' + code + ' dhoond raha hai…');
+      return startBrokerConnections(n, 'thulla-guest-' + guestId, function(){
+        if(net === n && !n.joined)
+          showStatus('joinStatus', 'Servers connect ho rahe hain… abhi tak: '
+            + (connectedLabels(n).join(', ') || 'koi nahi')
+            + ' — room ' + code + ' dhoond raha hai…');
       });
-      hostConn.on('data', guestOnMessage);
-      function hostGone(){
-        if(leaving || mode!=='guest') return;
-        clearTimeout(timeout);
-        if(!joined){
-          if(failed) return;
-          failed = true;
-          btn.disabled = false; btn.textContent = '🔑 Join Karo';
-          showErr('joinError','Ye code wala room nahi mila, code check karo.');
-          leaveRoom(true);
-          return;
-        }
-        $('lobbyOverlay').classList.remove('show');
-        hideCountdown();
-        $('hostGoneOverlay').classList.add('show');
+    })
+    .then(function(firstOk){
+      if(!firstOk){
+        throw new Error('Join nahi ho saka — koi bhi connection server connect nahi hua: '
+          + n.failures.join('; ')
+          + '. Ye servers is network ya browser par block ho sakte hain — mobile data ya '
+          + 'doosre Wi-Fi par try karo, ad-blocker extension band karke dekho, '
+          + 'ya thodi der baad dobara try karo.');
       }
-      hostConn.on('close', hostGone);
-      hostConn.on('error', hostGone);
+      return waitForHost(n);
+    })
+    .then(function(hostFound){
+      if(!hostFound){
+        var searched = connectedLabels(n).join(', ');
+        var fails = n.failures.length
+          ? ' Baaki servers connect nahi hue: ' + n.failures.join('; ') + '.' : '';
+        cleanupNet(n);
+        throw new Error('Ye code wala room nahi mila — code check karo, aur host se confirm karo '
+          + 'ke us ka room abhi khula hai. (In servers par dhoonda: ' + searched
+          + ' — kahin host online nahi mila.)' + fails);
+      }
+      showStatus('joinStatus', 'Room mil gaya — join ho raha hai…');
+      mode = 'guest';
+      return helloUntilJoined(n, guestId);
+    })
+    .then(function(ok){
+      clearBusy(btn, '🔑 Join Karo');
+      showStatus('joinStatus', '');
+      if(ok) return;
+      /* Host ki taraf se error (room full / game shuru) pehle hi dikh chuka hai. */
+      if($('joinError').classList.contains('show')) return;
+      if(net === n) cleanupNet(n);
+      mode = 'single';
+      showErr('joinError', 'Host mil gaya tha lekin join ka jawab nahi aaya — host se confirm karo '
+        + 'ke room abhi khula hai, phir dobara try karo.');
+    })
+    .catch(function(err){
+      clearBusy(btn, '🔑 Join Karo');
+      showStatus('joinStatus', '');
+      if(n && net === n && !n.joined) cleanupNet(n);
+      if(mode === 'guest' && !(n && n.joined)) mode = 'single';
+      showErr('joinError', err && err.message ? err.message : 'Join nahi ho saka — dobara try karo.');
     });
-    peer.on('error', function(err){
-      if(joined || failed) return;
-      failed = true; clearTimeout(timeout);
-      btn.disabled = false; btn.textContent = '🔑 Join Karo';
-      showErr('joinError', (err && err.type==='peer-unavailable')
-        ? 'Ye code wala room nahi mila, code check karo.'
-        : 'Join nahi ho saka — internet check karke dobara try karo.');
-      leaveRoom(true);
+
+  function waitForHost(nn){
+    if(nn.hostFound) return Promise.resolve(true);
+    return new Promise(function(resolve){
+      var timer = setTimeout(function(){
+        if(nn.presenceWaiter){ nn.presenceWaiter = null; resolve(false); }
+      }, 11000);
+      nn.presenceWaiter = function(found){ clearTimeout(timer); resolve(found); };
     });
-  }).catch(function(){
-    btn.disabled = false; btn.textContent = '🔑 Join Karo';
-    showErr('joinError','Multiplayer library load nahi hui — internet check karke dobara try karo.');
-  });
+  }
+  function helloUntilJoined(nn, gid){
+    return new Promise(function(resolve){
+      var settled = false;
+      var timeout = setTimeout(function(){ finish(false); }, 10000);
+      var helloTimer = setInterval(sendHello, 3000);
+      function sendHello(){
+        guestSend({ type:'hello', guestId:gid, name:cleanName($('guestName').value, 'Dost') });
+      }
+      function finish(ok){
+        if(settled) return; settled = true;
+        clearTimeout(timeout); clearInterval(helloTimer);
+        if(ok){
+          nn.joined = true;
+          nn.lastHostSeen = Date.now();
+          startGuestTimers(nn);
+          updateChrome();
+        }
+        resolve(ok);
+      }
+      nn.joinSettle = finish;
+      sendHello();
+    });
+  }
 }
 function leaveRoom(silent){
   leaving = true;
-  try{ if(hostConn) hostConn.close(); }catch(e){}
-  try{ if(peer) peer.destroy(); }catch(e){}
-  peer = null; hostConn = null; room = null; guestLobby = null;
+  var n = net;
+  if(n){
+    n.dead = true;   /* dair se connect honay walay servers ab nahi judein ge */
+    n.timers.forEach(function(t){ clearInterval(t); });
+    n.timers = [];
+    if(n.role === 'host' && room){
+      hostBroadcast({ type:'host-gone' });
+      netPublish(n, n.topics.presence,
+        { type:'presence', session:n.session, gone:true, ts:Date.now() },
+        { qos:1, retain:true });
+    } else if(n.role === 'guest' && n.joined){
+      guestSend({ type:'bye', guestId:n.guestId });
+    }
+    /* Aakhri message pohanch jaye, phir saaray connections band karo. */
+    setTimeout(function(){
+      n.clients.forEach(function(e){ try{ e.client.end(true); }catch(err){} });
+      n.clients = [];
+    }, 450);
+    if(net === n) net = null;
+  }
+  room = null; guestLobby = null;
+  clearGuestWatchdog();
   mode = 'single'; mySeat = 0; legalIdsOverride = null;
   guestMoveQueue = []; guestAnimating = false; pendingGuestMove = null;
   gen++; state = null; busy = false; displayTrick = null; pendingPickup = null;
