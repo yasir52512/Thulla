@@ -85,7 +85,8 @@
     background:rgba(10,22,14,.82);border:2px solid rgba(255,248,231,.16);border-radius:16px;
     padding:8px 10px;text-align:center;transition:border-color .2s,box-shadow .2s;
   }
-  .seat.turn{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,62,.35),0 0 26px rgba(232,185,62,.55)}
+  .seat.turn{border-color:var(--gold);animation:turnPulse 1.1s ease-in-out 4;box-shadow:0 0 0 3px rgba(232,185,62,.4),0 0 22px rgba(232,185,62,.55)}
+  @keyframes turnPulse{0%,100%{box-shadow:0 0 0 3px rgba(232,185,62,.30),0 0 14px rgba(232,185,62,.35)}50%{box-shadow:0 0 0 4px rgba(232,185,62,.55),0 0 30px rgba(232,185,62,.7)}}
   .seat.safeSeat{opacity:.75;border-color:#7fd79a}
   .avatar{
     width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;
@@ -142,9 +143,9 @@
     text-align:center;pointer-events:none;width:94%;
   }
   .banner .big{
-    font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(40px,9vw,76px);line-height:1;
+    font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(30px,6.5vw,52px);line-height:1;
     color:#fff;-webkit-text-stroke:2px #7a1010;text-shadow:0 4px 0 #7a1010,0 12px 30px rgba(0,0,0,.6);
-    animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+    animation:pop .22s cubic-bezier(.2,1.6,.4,1);
   }
   .banner.saaf .big{-webkit-text-stroke:2px #0c4d26;text-shadow:0 4px 0 #0c4d26,0 12px 30px rgba(0,0,0,.6)}
   .banner .sub{
@@ -163,7 +164,7 @@
   .handZone{margin-top:6px;padding:14px 4px 4px}
   .handLbl{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:8px}
   .hand{display:flex;justify-content:center;align-items:flex-end;min-height:104px;padding-top:16px}
-  .hand .pcard{width:70px;height:100px;transition:transform .15s,box-shadow .15s,filter .15s}
+  .hand .pcard{width:70px;height:100px;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s;will-change:transform}
   .hand .pcard .big{font-size:38px}
   .hand .pcard.legal{cursor:pointer;transform:translateY(-14px);box-shadow:0 0 0 2px var(--gold),0 14px 22px rgba(0,0,0,.5)}
   .hand .pcard.legal:hover,.hand .pcard.legal:active{transform:translateY(-24px)}
@@ -239,8 +240,21 @@
   .bubble.bLeft::after{left:34px}
   .bubble.bRight{left:auto;right:-4px;transform:none}
   .bubble.bRight::after{left:auto;right:34px;transform:none}
+  /* flying cards layer (above table, below overlays) */
+  #flyLayer{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:visible}
+  .flyCard{position:absolute;z-index:9;will-change:transform,opacity}
+  .flyCard .pcard{width:58px;height:82px}
+  @media (max-width:640px){.flyCard .pcard{width:50px;height:71px}}
+  .flyBack{position:absolute;width:30px;height:42px;border-radius:5px;border:1.5px solid #f3e9c8;
+    background:repeating-linear-gradient(45deg,#8c1f2f 0 4px,#b02a3e 4px 8px);
+    box-shadow:0 4px 10px rgba(0,0,0,.45);will-change:transform,opacity}
+  .trickCard.landed .pcard{animation:landPop .24s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes landPop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+  .hand .pcard.dealIn{animation:dealIn .4s cubic-bezier(.22,1,.36,1) both}
+  @keyframes dealIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+  .hand .pcard.justAdded{animation:dealIn .38s cubic-bezier(.22,1,.36,1) both}
   @media (prefers-reduced-motion:reduce){
-    .banner .big,.countNum.tick{animation:none}
+    .banner .big,.countNum.tick,.seat.turn,.trickCard.landed .pcard,.hand .pcard.dealIn,.hand .pcard.justAdded{animation:none}
     .hand .pcard{transition:none}
   }
 </style>
@@ -281,6 +295,7 @@
         <div id="trickLayer"></div>
         <div id="bannerLayer"></div>
       </div>
+      <div id="flyLayer"></div>
       <div class="turnBar" id="turnBar">Players chuno aur <b>&nbsp;Game Start&nbsp;</b> dabao — 5 second countdown ke baad cards bant jayenge.</div>
       <div class="handZone">
         <div class="handLbl" id="handLbl">Tumhare cards</div>
@@ -292,7 +307,7 @@
       <div class="panel" id="brainPanel">
         <h2>🧠 <span class="gold">AI Brain</span> — bots kya yaad rakh rahe hain</h2>
         <div id="brainBody"><p class="note">Game start hote hi har bot ki memory yahan live dikhe gi: discard hue cards, kis ke paas kaunsi suit nahi (void), uthaye hue cards, aur badle wala target.</p></div>
-        <p class="note">Note: bots tumhara haath <b>nahi</b> dekh sakte — sirf table par aayi hui public information yaad rakhte hain, bilkul asli khiladi ki tarah. In ke weights 28 generations ki self-play training se seekhe gaye hain.</p>
+        <p class="note">Note: bots tumhara haath <b>nahi</b> dekh sakte — sirf table par aayi hui public information yaad rakhte hain, bilkul asli khiladi ki tarah. In ke weights 48 generations ki self-play training se seekhe gaye hain.</p>
       </div>
       <div class="panel">
         <h2>📋 Game Log</h2>
@@ -573,7 +588,7 @@
   'use strict';
 
   // Trained by self-play (see train_ai.js). Feature order = FEATURE_NAMES.
-  var WEIGHTS = /*__TRAINED_WEIGHTS__*/[0.499,-0.06,-0.744,0.405,-1.062,0.103,1.035,-3.893,0.648,1.18,-1.98,0.978,5.176,-2.818,-4.318,-1.155,1.443,-0.076,2.688,1.605,0.421,1.719,2.916,1.914,0.852,-0.673,0.939,0.531,0.087]/*__END_WEIGHTS__*/;
+  var WEIGHTS = /*__TRAINED_WEIGHTS__*/[0.755,0.047,-0.2,0.329,-3.174,0.516,1.315,-4.982,0.262,2.058,-0.265,0.57,3.667,-2.995,-3.019,-0.689,2.491,-0.105,1.696,1.235,-0.216,0.31,2.693,2.545,0.404,-1.021,0.705,0.09,-0.26,1.307,0.493,1.648,3.833,1.299,-1.484]/*__END_WEIGHTS__*/;
   // Sensible hand-set starting point used as the training baseline/opponent.
   var BASELINE_WEIGHTS = [
     -0.6,  // rankNorm (aam tor par bara card bachao)
@@ -604,7 +619,13 @@
     -2.0,  // leadGivesThullaToLowPlayer (kam cards wale ko thulla ka chance mat do)
      1.4,  // endgameShedHigh
      1.0,  // dumpAceOfSpades
-     1.6   // trapRevengeTarget
+     1.6,  // trapRevengeTarget
+     2.0,  // knownHigherAfterShed (aage wale ke paas bara card maloom hai, wo phanse ga)
+     1.0,  // leadVoidCount (jitne zyada void, utna trap pakka)
+     1.2,  // thullaGiveSuitPickerVoid (picker ko wo suit do jis me wo void tha)
+     2.2,  // leadTrapKnownHigh (maloom bare card wale ko void wale se pehle phansao)
+     0.8,  // twoPlayerShedHigh
+    -1.5   // followAceNotLast (ikka beech me phenkna khatarnak)
   ];
   var FEATURE_NAMES = [
     'rankNorm','isHighCard','suitLenNorm','createsVoid','highestRemaining',
@@ -613,14 +634,16 @@
     'highestXplayersAfter','highestXthullaRisk','staysBelowXvoidAfter',
     'thullaMove','thullaDumpRank','thullaCreatesVoid','thullaGiveAceKing',
     'thullaBurdenLowPicker','revenge','leadHighWhenSafe','followLongSuitRank',
-    'leadGivesThullaToLowPlayer','endgameShedHigh','dumpAceOfSpades','trapRevengeTarget'
+    'leadGivesThullaToLowPlayer','endgameShedHigh','dumpAceOfSpades','trapRevengeTarget',
+    'knownHigherAfterShed','leadVoidCount','thullaGiveSuitPickerVoid',
+    'leadTrapKnownHigh','twoPlayerShedHigh','followAceNotLast'
   ];
 
   var PERSONALITIES = {
-    ustad:  { label: 'Ustad',  style: 'Trapper',      aggression: 1.35, caution: 0.9,  revenge: 1.0, noise: 0.12, pitch: 0.75, rate: 0.95 },
-    chacha: { label: 'Chacha', style: 'Safe / Hoshiyar', aggression: 0.75, caution: 1.45, revenge: 0.6, noise: 0.08, pitch: 0.6,  rate: 0.88 },
-    bhaijan:{ label: 'Bhaijan',style: 'Badla lene wala', aggression: 1.1,  caution: 1.0,  revenge: 2.2, noise: 0.18, pitch: 1.0,  rate: 1.05 },
-    don:    { label: 'Don',    style: 'Card counter', aggression: 1.15, caution: 1.2,  revenge: 1.3, noise: 0.05, pitch: 0.5,  rate: 0.92 }
+    ustad:  { label: 'Ustad',  style: 'Trapper',      aggression: 1.35, caution: 0.9,  revenge: 1.0, noise: 0.05, pitch: 0.75, rate: 0.95 },
+    chacha: { label: 'Chacha', style: 'Safe / Hoshiyar', aggression: 0.75, caution: 1.45, revenge: 0.6, noise: 0.03, pitch: 0.6,  rate: 0.88 },
+    bhaijan:{ label: 'Bhaijan',style: 'Badla lene wala', aggression: 1.1,  caution: 1.0,  revenge: 2.2, noise: 0.07, pitch: 1.0,  rate: 1.05 },
+    don:    { label: 'Don',    style: 'Card counter', aggression: 1.15, caution: 1.2,  revenge: 1.3, noise: 0.02, pitch: 0.5,  rate: 0.92 }
   };
 
   function createMemory(selfId, playerIds) {
@@ -770,6 +793,37 @@
     if (leading && highestRemaining && !knownVoidAfter &&
         unseenOfSuit(card.suit) >= afterMe.length) leadHighSafe = rankNorm;
 
+    // Known cards (uthaye hue) se inference: aage wale ke paas bara card hai?
+    function knownCardsOf(playerId) {
+      var out = [];
+      Object.keys(mem.knownInHand).forEach(function (id) {
+        if (mem.knownInHand[id] === playerId) {
+          out.push({ id: id, suit: id[0], rank: parseInt(id.slice(1), 10) });
+        }
+      });
+      return out;
+    }
+    var knownHigherAfter = 0;
+    if (!leading && !isThulla) {
+      afterMe.forEach(function (id) {
+        knownCardsOf(id).forEach(function (kc) {
+          if (kc.suit === leadSuit && kc.rank > card.rank && kc.rank > currentMax) {
+            knownHigherAfter = rankNorm;
+          }
+        });
+      });
+    }
+    var leadTrapKnownHigh = 0;
+    if (leading && voidLater) {
+      var fvp = Math.min.apply(null, voidPositions.filter(function (i) { return i >= 1; }));
+      afterMe.forEach(function (id, idx) {
+        if (idx >= fvp) return;
+        knownCardsOf(id).forEach(function (kc) {
+          if (kc.suit === card.suit && kc.rank >= 12) leadTrapKnownHigh = 1 - rankNorm;
+        });
+      });
+    }
+
     return [
       rankNorm,
       card.rank >= 13 ? 1 : 0,
@@ -799,7 +853,14 @@
       givesThullaToLow,
       hand.length <= 4 ? rankNorm : 0,
       card.id === 'S14' && !leading ? 1 : 0,
-      trapRevenge ? (1 - rankNorm) : 0
+      trapRevenge ? (1 - rankNorm) : 0,
+      knownHigherAfter,
+      leading && voidLater ? voidPositions.length / 3 : 0,
+      isThulla && pickerId !== null && mem.voids[pickerId] &&
+        mem.voids[pickerId][card.suit] ? 1 : 0,
+      leadTrapKnownHigh,
+      state.participants.length === 2 ? rankNorm : 0,
+      !leading && !isThulla && card.rank === 14 && !isLast ? 1 : 0
     ];
   }
 
@@ -811,12 +872,60 @@
     for (var i = 0; i < f.length; i++) {
       var wi = w[i] || 0;
       // Personality scaling on the relevant feature groups
-      if ([6, 8, 23, 28].indexOf(i) !== -1) wi *= (p.aggression || 1);
-      if ([7, 13, 14, 15, 25].indexOf(i) !== -1) wi *= (p.caution || 1);
+      if ([6, 8, 23, 28, 30, 32].indexOf(i) !== -1) wi *= (p.aggression || 1);
+      if ([7, 13, 14, 15, 25, 34].indexOf(i) !== -1) wi *= (p.caution || 1);
       if ([22, 28].indexOf(i) !== -1) wi *= (p.revenge || 1);
       score += wi * f[i];
     }
     return score;
+  }
+
+  // Pakki tactical chaalain jo model ko kabhi miss nahi karni chahiye.
+  // Ye sirf un positions par lagti hain jahan sahi card mathematically
+  // clear hai; baaki har decision trained model ke score se hota hai.
+  function tacticalMove(state, pid, mem, legal) {
+    var hand = state.players[pid].hand;
+    function suitLen(card) {
+      return hand.filter(function (c) { return c.suit === card.suit; }).length;
+    }
+    function highest(cards) {
+      return cards.slice().sort(function (a, b) {
+        return b.rank - a.rank || suitLen(a) - suitLen(b);
+      })[0];
+    }
+    var leading = state.trick.length === 0;
+    var playedIds = {};
+    state.trick.forEach(function (t) { playedIds[t.player] = true; });
+    var myPos = state.participants.indexOf(pid);
+    var afterMe = state.participants.filter(function (id, idx) {
+      return idx > myPos && !playedIds[id];
+    });
+
+    if (!leading) {
+      var isThulla = legal[0].suit !== state.leadSuit;
+      if (isThulla) return highest(legal);        // thulla me sab se bara card do
+      if (afterMe.length === 0) return highest(legal); // aakhri ho, bara card saaf phenko
+      var currentMax = 0;
+      state.trick.forEach(function (t) {
+        if (t.card.suit === state.leadSuit && t.card.rank > currentMax) currentMax = t.card.rank;
+      });
+      var voidAfter = afterMe.some(function (id) {
+        return mem.voids[id] && mem.voids[id][state.leadSuit];
+      });
+      if (voidAfter) {
+        var below = legal.filter(function (c) { return c.rank < currentMax; });
+        if (below.length) return highest(below);  // thulla pakka hai, neeche raho
+      }
+      return null;
+    }
+    // Lead: agla banda jis suit me void hai, wo suit lead karna matlab
+    // khud hi uthana hai. Agar koi aur suit hai to wahi lead karo.
+    var nextId = state.participants[1];
+    if (nextId !== undefined && mem.voids[nextId]) {
+      var safe = legal.filter(function (c) { return !mem.voids[nextId][c.suit]; });
+      if (safe.length && safe.length < legal.length) return { restrictTo: safe };
+    }
+    return null;
   }
 
   function chooseMove(state, pid, mem, personality, weights, rng) {
@@ -824,6 +933,9 @@
     var legal = Engine.legalMoves(state, pid);
     if (!legal.length) return null;
     if (legal.length === 1) return legal[0];
+    var tactical = tacticalMove(state, pid, mem, legal);
+    if (tactical && !tactical.restrictTo) return tactical;
+    if (tactical && tactical.restrictTo) legal = tactical.restrictTo;
     var noise = personality ? (personality.noise || 0) : 0.1;
     var best = null, bestScore = -Infinity;
     legal.forEach(function (card) {
@@ -841,7 +953,6 @@
     features: features, scoreCard: scoreCard, chooseMove: chooseMove
   };
 });
-
 </script>
 <script>
 (function(){
@@ -866,6 +977,12 @@ var displayTrick = null;       // snapshot of completed trick during pause
 var banner = null;             // {kind:'thulla'|'saaf', title, sub}
 var bubble = null;             // {pid, text, until}
 var gameOverShown = false;
+var pendingPickup = null;      // picker count/hand update cards pohonchne par hoga
+var justLanded = -1;
+var justAddedIds = {};
+var activeAnims = [];
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dur(ms){ return RM ? 1 : ms; }
 var score = { games:0, safe:0, bhabhi:0 };
 var audioCtx = null;
 var lastSpeakAt = 0;
@@ -975,17 +1092,18 @@ function renderSeats(){
     if(p.id===0) return;
     var pers = AI.PERSONALITIES[p.personality];
     var backs = '';
-    var showBacks = Math.min(p.hand.length, 8);
+    var showBacks = Math.min((pendingPickup && pendingPickup.picker===p.id) ? pendingPickup.countBefore : p.hand.length, 8);
     for(var i=0;i<showBacks;i++) backs += '<span class="back"></span>';
     var bub = (bubble && bubble.pid===p.id && Date.now()<bubble.until)
       ? '<div class="bubble'+(pos[p.id].y<30?' below':'')+(pos[p.id].x<25?' bLeft':(pos[p.id].x>75?' bRight':''))+'">'+escapeHtml(bubble.text)+'</div>' : '';
+    var dispCount = (pendingPickup && pendingPickup.picker===p.id) ? pendingPickup.countBefore : p.hand.length;
     html += '<div class="seat'+(state.turn===p.id && state.phase==='playing' && !busy?' turn':'')
-      + (p.safe?' safeSeat':'')+'" style="left:'+pos[p.id].x+'%;top:'+pos[p.id].y+'%">'
+      + (p.safe && dispCount===0?' safeSeat':'')+'" data-seat="'+p.id+'" style="left:'+pos[p.id].x+'%;top:'+pos[p.id].y+'%">'
       + bub
-      + '<div class="avatar">'+p.name.charAt(0)+'<span class="countBadge">'+p.hand.length+'</span></div>'
+      + '<div class="avatar">'+p.name.charAt(0)+'<span class="countBadge">'+dispCount+'</span></div>'
       + '<div class="nm">'+p.name+'</div>'
       + '<div class="st">'+pers.style+'</div>'
-      + (p.safe ? '<span class="safeBadge">SAFE ✓</span>' : '<div class="backs">'+backs+'</div>')
+      + ((p.safe && dispCount===0) ? '<span class="safeBadge">SAFE ✓</span>' : '<div class="backs">'+backs+'</div>')
       + '</div>';
   });
   seatsEl.innerHTML = html;
@@ -1000,7 +1118,7 @@ function renderTrick(){
     var off = trickOffset(t.player);
     var rot = (t.player*7)%13-6;
     var red = (t.card.suit==='H'||t.card.suit==='D') ? ' red' : '';
-    html += '<div class="trickCard" style="left:calc(50% + '+off.x+'px);top:calc(50% + '+off.y+'px)">'
+    html += '<div class="trickCard'+(t.player===justLanded?' landed':'')+'" data-pid="'+t.player+'" style="left:calc(50% + '+off.x+'px);top:calc(50% + '+off.y+'px)">'
       + '<div class="pcard'+red+'" style="transform:rotate('+rot+'deg)">'+cardHTML(t.card)+'</div>'
       + '<span class="who">'+pname(t.player)+'</span></div>';
   });
@@ -1018,8 +1136,9 @@ function renderHand(){
     return;
   }
   var me = state.players[0];
-  handLbl.textContent = 'Tumhare cards ('+me.hand.length+')' + (me.safe ? ' — SAFE ✓' : '');
-  if(!me.hand.length){
+  var handCards = (pendingPickup && pendingPickup.picker===0) ? pendingPickup.handBefore : me.hand;
+  handLbl.textContent = 'Tumhare cards ('+handCards.length+')' + ((me.safe && !handCards.length) ? ' — SAFE ✓' : '');
+  if(!handCards.length){
     handEl.innerHTML = '<div class="emptyHand">'+(state.phase==='over' && state.bhabhi!==0 ? '🎉 Tum safe nikal gaye!' : 'Haath khaali — tum SAFE ho! Bots ki larai dekho 🍿')+'</div>';
     return;
   }
@@ -1027,10 +1146,12 @@ function renderHand(){
   var legalIds = {};
   if(myTurn) Engine.legalMoves(state,0).forEach(function(c){ legalIds[c.id]=true; });
   handEl.innerHTML = '';
-  me.hand.forEach(function(card){
+  handCards.forEach(function(card){
     var d = document.createElement('div');
     var red = (card.suit==='H'||card.suit==='D') ? ' red' : '';
-    d.className = 'pcard'+red+' '+(!myTurn ? 'idle' : (legalIds[card.id] ? 'legal' : 'illegal'));
+    d.className = 'pcard'+red+' '+(!myTurn ? 'idle' : (legalIds[card.id] ? 'legal' : 'illegal'))
+      + (justAddedIds[card.id] ? ' justAdded' : '');
+    d.setAttribute('data-card-id', card.id);
     d.innerHTML = cardHTML(card);
     d.setAttribute('role','button');
     d.setAttribute('aria-label', SUIT_NAME[card.suit]+' '+clabel(card));
@@ -1066,7 +1187,7 @@ function renderTurnBar(){
       (state.bhabhi===0 ? '👑 Tum BHABHI ban gaye!' : '👑 '+state.players[state.bhabhi].name+' BHABHI ban gaya!');
     return;
   }
-  if(busy){ turnBar.textContent = banner ? banner.sub : '…'; return; }
+  if(busy){ if(banner) turnBar.textContent = banner.sub; return; }
   var me = state.players[0];
   if(me.safe){ turnBar.textContent = '🎉 Tum SAFE ho! Ab bots aapas me phans rahe hain, dekho 🍿'; return; }
   if(state.turn===0){
@@ -1123,12 +1244,150 @@ function renderScore(){
 }
 function renderAll(){ renderSeats(); renderTrick(); renderBanner(); renderHand(); renderTurnBar(); renderBrain(); renderScore(); }
 
+
+/* ---------------- card flight animation ---------------- */
+var flyLayer = $('flyLayer');
+function zoneRect(){ return tableEl.parentElement.getBoundingClientRect(); }
+function centerInZone(rect){
+  var z = zoneRect();
+  return { x: rect.left + rect.width/2 - z.left, y: rect.top + rect.height/2 - z.top };
+}
+function trickDest(pid){
+  var t = tableEl.getBoundingClientRect(), z = zoneRect(), off = trickOffset(pid);
+  return { x: t.left - z.left + t.width/2 + off.x, y: t.top - z.top + t.height/2 + off.y };
+}
+function sourceCenter(pid, cardId){
+  var el = null;
+  if(pid===0) el = handEl.querySelector('[data-card-id="'+cardId+'"]');
+  else el = seatsEl.querySelector('[data-seat="'+pid+'"] .avatar') || seatsEl.querySelector('[data-seat="'+pid+'"]');
+  if(el) return centerInZone(el.getBoundingClientRect());
+  var t = tableEl.getBoundingClientRect(), z = zoneRect();
+  return { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height/2 };
+}
+function trackAnim(a){ activeAnims.push(a); return a; }
+function cancelAnims(){
+  activeAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} });
+  activeAnims = [];
+  flyLayer.innerHTML = '';
+}
+function flyCardTo(card, from, to, rot, g, done){
+  if(RM){ done(); return; }
+  var w = window.innerWidth<=640 ? 50 : 58, h = Math.round(w*1.414);
+  var el = document.createElement('div');
+  el.className = 'flyCard';
+  el.style.left = (from.x - w/2)+'px'; el.style.top = (from.y - h/2)+'px';
+  var red = (card.suit==='H'||card.suit==='D') ? ' red' : '';
+  el.innerHTML = '<div class="pcard'+red+'">'+cardHTML(card)+'</div>';
+  flyLayer.appendChild(el);
+  var dx = to.x - from.x, dy = to.y - from.y;
+  var arc = Math.min(64, 26 + Math.abs(dx)*0.12);
+  var a = el.animate([
+    { transform:'translate(0px,0px) rotate('+(rot-7)+'deg) scale(.82)', opacity:.92 },
+    { transform:'translate('+(dx*0.5)+'px,'+(dy*0.5-arc)+'px) rotate('+(rot+3)+'deg) scale(1.07)', opacity:1, offset:.55 },
+    { transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg) scale(1)', opacity:1 }
+  ], { duration: dur(410), easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+  trackAnim(a);
+  var finished = false;
+  function finish(){ if(finished) return; finished = true; if(el.parentNode) el.parentNode.removeChild(el); if(g===gen) done(); }
+  a.onfinish = finish;
+  setTimeout(finish, dur(410)+120); // safety: flow kabhi na ruke
+}
+function collectTrick(kind, picker, g, done){
+  var els = trickEl.querySelectorAll('.trickCard');
+  if(RM || !els.length){ done(); return; }
+  var target;
+  if(kind==='pickup' && picker===0) target = centerInZone(handEl.getBoundingClientRect());
+  else if(kind==='pickup'){
+    var seat = seatsEl.querySelector('[data-seat="'+picker+'"]');
+    target = seat ? centerInZone(seat.getBoundingClientRect()) : trickDest(picker);
+  } else {
+    var t = tableEl.getBoundingClientRect(), z = zoneRect();
+    target = { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height*0.16 };
+  }
+  var zr = zoneRect();
+  els.forEach(function(el,i){
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width/2 - zr.left, cy = r.top + r.height/2 - zr.top;
+    var dx = target.x - cx, dy = target.y - cy;
+    var gather = kind==='pickup' ? 0.22 : 0;
+    var a = el.animate([
+      { transform:'translate(-50%,-50%) scale(1)', opacity:1 },
+      { transform:'translate(calc(-50% + '+(dx*gather)+'px), calc(-50% + '+(dy*gather-14)+'px)) scale(.94)', opacity:1, offset:.35 },
+      { transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) scale('+(kind==='pickup'?'.5':'.62')+') rotate('+(i%2?9:-9)+'deg)', opacity:0 }
+    ], { duration: dur(kind==='pickup'?520:430), delay: i*46, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
+    trackAnim(a);
+  });
+  setTimeout(function(){ if(g===gen) done(); }, dur(kind==='pickup'?520:430) + els.length*46 + 40);
+}
+function captureHandRects(){
+  var map = {};
+  handEl.querySelectorAll('.pcard').forEach(function(el){
+    map[el.getAttribute('data-card-id')] = el.getBoundingClientRect().left;
+  });
+  return map;
+}
+function flipHand(oldLefts){
+  if(RM) return;
+  handEl.querySelectorAll('.pcard').forEach(function(el){
+    var old = oldLefts[el.getAttribute('data-card-id')];
+    if(old===undefined) return;
+    var dx = old - el.getBoundingClientRect().left;
+    if(Math.abs(dx) < 2) return;
+    el.style.transition = 'none';
+    el.style.transform = 'translateX('+dx+'px)';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.style.transition = '';
+        el.style.transform = '';
+      });
+    });
+  });
+}
+function animateDeal(g, done){
+  // hand cards stagger-in
+  handEl.querySelectorAll('.pcard').forEach(function(el,i){
+    el.classList.add('dealIn');
+    el.style.animationDelay = (i*20)+'ms';
+  });
+  if(RM){ setTimeout(function(){ if(g===gen) done(); }, 60); return; }
+  var t = tableEl.getBoundingClientRect(), z = zoneRect();
+  var from = { x: t.left - z.left + t.width/2, y: t.top - z.top + t.height/2 };
+  var targets = [];
+  state.players.forEach(function(pl){
+    if(pl.id===0) targets.push(centerInZone(handEl.getBoundingClientRect()));
+    else {
+      var seat = seatsEl.querySelector('[data-seat="'+pl.id+'"]');
+      if(seat) targets.push(centerInZone(seat.getBoundingClientRect()));
+    }
+  });
+  var idx = 0;
+  for(var round=0; round<3; round++){
+    targets.forEach(function(to){
+      var el = document.createElement('div');
+      el.className = 'flyBack';
+      el.style.left = (from.x-15)+'px'; el.style.top = (from.y-21)+'px';
+      flyLayer.appendChild(el);
+      var dx = to.x-from.x, dy = to.y-from.y;
+      var a = el.animate([
+        { transform:'translate(0px,0px) rotate(0deg) scale(.8)', opacity:0 },
+        { opacity:1, offset:.18 },
+        { transform:'translate('+dx+'px,'+dy+'px) rotate('+((idx%5)-2)*7+'deg) scale(1)', opacity:0 }
+      ], { duration: dur(380), delay: idx*52, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+      trackAnim(a);
+      (function(node){ a.onfinish = function(){ if(node.parentNode) node.parentNode.removeChild(node); }; })(el);
+      idx++;
+    });
+  }
+  setTimeout(function(){ if(g===gen) done(); }, idx*52 + dur(380) + 30);
+}
+
 /* ---------------- game flow ---------------- */
 function startGame(){
   ensureAudio();
   gen++;
   var g = gen;
   busy = true; displayTrick = null; banner = null; bubble = null; gameOverShown = false;
+  pendingPickup = null; justLanded = -1; justAddedIds = {}; cancelAnims();
   state = null;
   $('endOverlay').classList.remove('show');
   $('rulesOverlay').classList.remove('show');
@@ -1166,7 +1425,8 @@ function dealAndPlay(g){
   state.players.forEach(function(p){
     if(p.isBot) memories[p.id] = AI.createMemory(p.id, allIds);
   });
-  busy = false; displayTrick = null; banner = null;
+  busy = true; displayTrick = null; banner = null; pendingPickup = null;
+  turnBar.className = 'turnBar'; turnBar.textContent = '🂡 Cards bant rahe hain…';
   logEl.innerHTML = '';
   log('🂡 Cards bant gaye! '+playerCount+' players, har aik ke paas ~'+state.players[0].hand.length+' cards.','sys');
   log('♠ Hukum ka Ikka (A♠) '+pname(state.leader)+' ke paas hai — pehli chaal wahi chalega.','sys');
@@ -1174,14 +1434,18 @@ function dealAndPlay(g){
   renderAll();
   var starter = 1 + Math.floor(Math.random()*(playerCount-1));
   speak(pick(LINES.start), starter, true);
-  scheduleNext(g, 900);
+  animateDeal(g, function(){
+    busy = false;
+    renderAll();
+    scheduleNext(g, 420);
+  });
 }
 function scheduleNext(g, delay){
   if(g!==gen || !state) return;
   if(state.phase==='over'){ showEnd(g); return; }
   if(state.turn===0){ renderAll(); return; }
   var pid = state.turn;
-  var wait = delay || (state.players[0].safe ? 420+Math.random()*280 : 650+Math.random()*350);
+  var wait = delay || (state.players[0].safe ? 360+Math.random()*160 : 450+Math.random()*200);
   setTimeout(function(){
     if(g!==gen || !state || state.phase!=='playing' || busy) return;
     if(state.turn!==pid) return;
@@ -1196,16 +1460,17 @@ function humanPlay(cardId){
   doMove(0, cardId, gen);
 }
 function doMove(pid, cardId, g){
-  var snapshot = state.trick.slice();
+  var prevTrick = state.trick.slice();
+  var from = sourceCenter(pid, cardId);
+  var handLefts = captureHandRects();
   var events;
   try{ events = Engine.applyMove(state, pid, cardId); }
   catch(e){ return; }
-  // every bot observes every move
+  busy = true;
   Object.keys(memories).forEach(function(id){ AI.observe(memories[id], events); });
 
   var playEv = events.filter(function(e){return e.type==='play';})[0];
-  snapshot.push({ player:pid, card:playEv.card });
-  sndSnap();
+  var snapshot = prevTrick.concat([{ player:pid, card:playEv.card }]);
   log(pname(pid)+' ne '+clabel(playEv.card)+' ('+SUIT_NAME[playEv.card.suit]+') phenka'
       + (playEv.isThulla ? ' — THULLA! 😱' : ''));
 
@@ -1216,65 +1481,93 @@ function doMove(pid, cardId, g){
   var resolved = !!(pickup || saaf || firstDone);
 
   if(pickup){
-    displayTrick = snapshot;
-    banner = { kind:'thulla', title:'THULLA!',
-      sub: pname(pickup.thullaBy)+' ne thulla diya — '+pname(pickup.picker)+' saaray '+pickup.cards.length+' cards uthayega! 😂' };
-    log('💥 THULLA! '+pname(pickup.thullaBy)+' ne phansaya, '+pname(pickup.picker)+' ne '+pickup.cards.length+' cards uthaye.','hot');
-    sndThulla();
-    if(pickup.thullaBy===0){
-      if(pickup.picker>0) speak(pick(LINES.thullaVictim), pickup.picker, true);
-    } else if(pickup.picker===0){
-      speak(pick(LINES.thullaTaunt), pickup.thullaBy, true);
-    } else {
-      speak(Math.random()<0.5 ? pick(LINES.thullaTaunt) : pick(LINES.thullaVictim),
-            Math.random()<0.5 ? pickup.thullaBy : pickup.picker, false);
-    }
-  } else if(saaf){
-    displayTrick = snapshot;
-    banner = { kind:'saaf', title:'SAAF!',
-      sub: 'Sab ne follow kiya — '+pname(saaf.winner)+' agli lead karega.' };
-    log('✅ SAAF! Cards discard, '+pname(saaf.winner)+' lead karega.','good');
-    sndSaaf();
-    if(Math.random()<0.22){
-      var sp = 1+Math.floor(Math.random()*(state.players.length-1));
-      if(!state.players[sp].safe) speak(pick(LINES.saaf), sp, false);
-    }
-  } else if(firstDone){
-    displayTrick = snapshot;
-    banner = { kind:'saaf', title:'PEHLI CHAAL SAAF!',
-      sub: 'Pehli chaal ke cards discard — '+pname(firstDone.winner)+' dobara lead karega.' };
-    log('✅ Pehli chaal saaf — cards discard, '+pname(firstDone.winner)+' lead karega.','good');
-    sndSaaf();
-  } else {
-    displayTrick = null; banner = null;
+    var pickedIds = {};
+    pickup.cards.forEach(function(c){ pickedIds[c.id]=true; });
+    pendingPickup = {
+      picker: pickup.picker,
+      countBefore: state.players[pickup.picker].hand.length - pickup.cards.length,
+      handBefore: state.players[pickup.picker].hand.filter(function(c){ return !pickedIds[c.id]; }),
+      cardIds: pickedIds
+    };
   }
 
-  safes.forEach(function(ev){
-    log('🎉 '+pname(ev.player)+' SAFE ho gaya!','good');
-  });
-
+  // Card hawa me hai: trick par abhi purane cards, haath smooth slide kare
+  displayTrick = prevTrick; banner = null; justLanded = -1;
   renderAll();
+  flipHand(handLefts);
+  tone(620,0.09,'sine',0.05); tone(880,0.1,'sine',0.04,0.05);
 
-  if(resolved){
-    busy = true;
+  var rot = (pid*7)%13-6;
+  flyCardTo(playEv.card, from, trickDest(pid), rot, g, function(){
+    displayTrick = snapshot; justLanded = pid;
+    sndSnap();
     renderAll();
-    setTimeout(function(){
-      if(g!==gen) return;
-      busy = false; displayTrick = null; banner = null;
-      safes.forEach(function(ev){
-        if(ev.player>0){ sndSafe(); speak(pick(LINES.safe), ev.player, false); }
-        else {
-          sndSafe();
-          var sp2 = state.players.filter(function(p){return p.isBot && !p.safe;})[0];
-          if(sp2) speak(pick(LINES.humanSafe), sp2.id, false);
-        }
-      });
+    setTimeout(function(){ justLanded = -1; }, 260);
+
+    if(!resolved){
+      busy = false;
       renderAll();
       scheduleNext(g);
-    }, 1450);
-  } else {
-    scheduleNext(g);
-  }
+      return;
+    }
+    if(pickup){
+      banner = { kind:'thulla', title:'THULLA!',
+        sub: pname(pickup.thullaBy)+' ne thulla diya — '+pname(pickup.picker)+' saaray '+pickup.cards.length+' cards uthayega! 😂' };
+      log('💥 THULLA! '+pname(pickup.thullaBy)+' ne phansaya, '+pname(pickup.picker)+' ne '+pickup.cards.length+' cards uthaye.','hot');
+      sndThulla();
+      if(pickup.thullaBy===0){
+        if(pickup.picker>0) speak(pick(LINES.thullaVictim), pickup.picker, true);
+      } else if(pickup.picker===0){
+        speak(pick(LINES.thullaTaunt), pickup.thullaBy, true);
+      } else {
+        speak(Math.random()<0.5 ? pick(LINES.thullaTaunt) : pick(LINES.thullaVictim),
+              Math.random()<0.5 ? pickup.thullaBy : pickup.picker, false);
+      }
+    } else if(saaf){
+      banner = { kind:'saaf', title:'SAAF!',
+        sub: 'Sab ne follow kiya — '+pname(saaf.winner)+' agli lead karega.' };
+      log('✅ SAAF! Cards discard, '+pname(saaf.winner)+' lead karega.','good');
+      sndSaaf();
+      if(Math.random()<0.22){
+        var sp = 1+Math.floor(Math.random()*(state.players.length-1));
+        if(!state.players[sp].safe) speak(pick(LINES.saaf), sp, false);
+      }
+    } else if(firstDone){
+      banner = { kind:'saaf', title:'PEHLI CHAAL SAAF!',
+        sub: 'Pehli chaal ke cards discard — '+pname(firstDone.winner)+' dobara lead karega.' };
+      log('✅ Pehli chaal saaf — cards discard, '+pname(firstDone.winner)+' lead karega.','good');
+      sndSaaf();
+    }
+    safes.forEach(function(ev){ log('🎉 '+pname(ev.player)+' SAFE ho gaya!','good'); });
+    renderAll();
+
+    // Chota banner, phir cards khud picker/discard ki taraf urte hain — freeze nahi
+    setTimeout(function(){
+      if(g!==gen) return;
+      banner = null;
+      renderBanner();
+      collectTrick(pickup ? 'pickup' : 'saaf', pickup ? pickup.picker : null, g, function(){
+        var beforeLefts = captureHandRects();
+        if(pendingPickup && pendingPickup.picker===0) justAddedIds = pendingPickup.cardIds;
+        displayTrick = null; pendingPickup = null; busy = false;
+        safes.forEach(function(ev){
+          if(ev.player>0){ sndSafe(); speak(pick(LINES.safe), ev.player, false); }
+          else {
+            sndSafe();
+            var sp2 = state.players.filter(function(pl){return pl.isBot && !pl.safe;})[0];
+            if(sp2) speak(pick(LINES.humanSafe), sp2.id, false);
+          }
+        });
+        renderAll();
+        flipHand(beforeLefts);
+        setTimeout(function(){
+          justAddedIds = {};
+          handEl.querySelectorAll('.justAdded').forEach(function(el){ el.classList.remove('justAdded'); });
+        }, 450);
+        scheduleNext(g);
+      });
+    }, dur(pickup ? 680 : 560));
+  });
 }
 function showEnd(g){
   if(gameOverShown) return;

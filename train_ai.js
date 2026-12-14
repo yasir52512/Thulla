@@ -71,9 +71,11 @@ function mutate(weights, rng, sigma) {
 }
 
 function train() {
-  const rng = mulberry32(20261214);
-  const POP = 22, GENS = 28, GAMES = 70;
-  let champion = AI.BASELINE_WEIGHTS.slice();
+  const rng = mulberry32(20261215);
+  const POP = 16, GENS = 20, GAMES = 140;
+  // Pichli training se aage barho (weights pehle se trained hain to wahi se shuru)
+  let champion = (AI.WEIGHTS.length === AI.FEATURE_NAMES.length &&
+    AI.WEIGHTS.some(w => w !== 0)) ? AI.WEIGHTS.slice() : AI.BASELINE_WEIGHTS.slice();
   let champEval = evaluate(champion, AI.BASELINE_WEIGHTS, 300, 999);
   console.log(`Baseline vs baseline: bhabhi rate ${(champEval.bhabhiRate * 100).toFixed(1)}% (fitness ${champEval.fitness.toFixed(3)})`);
 

@@ -36,10 +36,14 @@ Weights haath se guess nahi kiye gaye:
 
 - `train_ai.js` me bots **self-play** karte hain — hazaron games bots vs bots.
 - Evolutionary algorithm: jo weights sab se kam Bhabhi bante hain, wahi
-  agli generation me mutate ho kar aage barhte hain (28 generations).
-- Result (1500 test games, 3/4/5 players): **trained bot sirf 15.0% dafa
+  agli generation me mutate ho kar aage barhte hain (kul 48 generations,
+  do training rounds me).
+- Result (1500 test games, 3/4/5 players): **trained bot sirf 10.3% dafa
   Bhabhi bana** baseline bots ke khilaf, jabke baseline bot trained bots ke
-  khilaf **40.7%** dafa Bhabhi bana.
+  khilaf **47.1%** dafa Bhabhi bana.
+- Pakki tactical chaalain (aakhri banda bara card saaf phenke, thulla me sab
+  se bara card, void pakka ho to neeche raho, agle void wale ki suit lead na
+  karo) model ke saath lagi hain taake bot kabhi bewakoofi wali chaal na chale.
 - Dobara train karna ho: `node train_ai.js --write`
 
 Bot tumhare cards **nahi** dekh sakta — sirf apne cards aur public
